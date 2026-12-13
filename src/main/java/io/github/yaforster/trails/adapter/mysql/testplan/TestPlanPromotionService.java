@@ -40,7 +40,8 @@ public class TestPlanPromotionService {
                                                   .setLabel(source.getLabel())
                                                   .setRetired(false)
                                                   .setTestSteps(testSteps)
-                                                  .setGroups(copiedGroups);
+                                                  .setGroups(copiedGroups)
+                                                  .setTags(new java.util.LinkedHashSet<>(source.getTags()));
         TestPlanCopy testPlanCopy = new TestPlanCopy(copy, actionsBySourceId);
         return Optional.of(testPlanCopy);
     }

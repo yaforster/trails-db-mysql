@@ -11,7 +11,7 @@
     </parent>
     <groupId>io.github.yaforster</groupId>
     <artifactId>trails-db-mysql</artifactId>
-    <version>0.0.1</version>
+    <version>0.4.0</version>
     <name>Trails MySQL Adapter</name>
     <description>Trails MySQL persistence adapter.</description>
     <url>https://github.com/yaforster/trails-db-mysql</url>
@@ -42,7 +42,7 @@
     </issueManagement>
     <properties>
         <java.version>25</java.version>
-        <trails.version>0.0.1</trails.version>
+        <trails.version>0.4.0</trails.version>
         <lombok.version>1.18.46</lombok.version>
         <mapstruct.version>1.6.3</mapstruct.version>
         <instancio.version>6.0.0-RC3</instancio.version>

@@ -5,9 +5,12 @@ import io.github.yaforster.trails.adapter.mysql.testplan.entity.TestPlanEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.mapper.TestPlanEntityMapper;
 import io.github.yaforster.trails.adapter.mysql.testplan.repo.ActionRepository;
 import io.github.yaforster.trails.adapter.mysql.testplan.repo.TestPlanRepository;
+import io.github.yaforster.trails.adapter.mysql.tag.TagEntity;
+import io.github.yaforster.trails.adapter.mysql.tag.TagRepository;
 import io.github.yaforster.trails.app.services.TestDataValueResolutionService;
 import io.github.yaforster.trails.app.services.TestPlanDatabaseService;
 import io.github.yaforster.trails.core.PagedResult;
+import io.github.yaforster.trails.core.TagAssignmentException;
 import io.github.yaforster.trails.core.data.TestPlan;
 import io.github.yaforster.trails.core.definition.TestPlanDefinition;
 import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
@@ -34,22 +37,28 @@ public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
     private final TestDataValueResolutionService valueResolutionService;
     private final TestPlanActionReferenceResolver actionReferenceResolver;
     private final TestPlanPromotionService promotionService;
+    private final TagRepository tagRepository;
+    private final TagFilteredTestPlanQuery tagFilteredPlans;
 
     public TestPlanDatabaseServiceImpl(TestPlanRepository testPlanRepository, ActionRepository actionRepository,
             TestPlanEntityMapper testPlanEntityMapper, @Lazy TestDataValueResolutionService valueResolutionService,
-            TestPlanActionReferenceResolver actionReferenceResolver, TestPlanPromotionService promotionService) {
+            TestPlanActionReferenceResolver actionReferenceResolver, TestPlanPromotionService promotionService,
+            TagRepository tagRepository, TagFilteredTestPlanQuery tagFilteredPlans) {
         this.testPlanRepository = testPlanRepository;
         this.actionRepository = actionRepository;
         this.testPlanEntityMapper = testPlanEntityMapper;
         this.valueResolutionService = valueResolutionService;
         this.actionReferenceResolver = actionReferenceResolver;
         this.promotionService = promotionService;
+        this.tagRepository = tagRepository;
+        this.tagFilteredPlans = tagFilteredPlans;
     }
 
     @Override
     @Transactional
     public PersistedTestPlan storeTestPlan(TestPlanDefinition definition) {
         TestPlanEntity entity = testPlanEntityMapper.toEntity(definition);
+        entity.setTags(resolveActiveTags(definition.tagIds()));
         TestPlanEntity storedEntity = testPlanRepository.save(entity);
 
         // Cascading the initial save assigns the action IDs needed to resolve definition references.
@@ -102,12 +111,17 @@ public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
             return Optional.empty();
         }
         TestPlanEntity sourcePlan = source.get();
+        Set<TagEntity> activeTags = resolveActiveTags(sourcePlan.getTags()
+                                                                .stream()
+                                                                .map(TagEntity::getId)
+                                                                .toList());
         Optional<TestPlanCopy> copy = promotionService.copyToStage(sourcePlan, testPlanPromotion.targetStageId());
         if (copy.isEmpty()) {
             return Optional.empty();
         }
         TestPlanCopy testPlanCopy = copy.get();
         TestPlanEntity copiedPlan = testPlanCopy.entity();
+        copiedPlan.setTags(activeTags);
         TestPlanEntity stored = testPlanRepository.save(copiedPlan);
         testPlanCopy.resolveNextActions();
         actionRepository.saveAll(stored.getTestSteps());
@@ -143,7 +157,11 @@ public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
     public PagedResult<PersistedTestPlan> getTestPlans(TestPlanPage testPlanPage) {
         Pageable pageable = PageRequest.of(testPlanPage.page(), testPlanPage.size());
         Page<TestPlanEntity> testPlans;
-        if (testPlanPage.includeRetired()) {
+        if (!testPlanPage.tagFilter()
+                         .tagIds()
+                         .isEmpty()) {
+            testPlans = tagFilteredPlans.find(testPlanPage, (PageRequest) pageable);
+        } else if (testPlanPage.includeRetired()) {
             testPlans = testPlanRepository.findByApplicationIdAndStageId(testPlanPage.applicationId(),
                     testPlanPage.stageId(), pageable);
         } else {
@@ -152,6 +170,43 @@ public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
         }
         Page<PersistedTestPlan> persistedPlans = testPlans.map(testPlanEntityMapper::mapEntityToPersistedTestPlan);
         return SpringPageMapper.toPagedResult(persistedPlans);
+    }
+
+    @Override
+    @Transactional
+    public Optional<PersistedTestPlan> replaceTags(TestPlanTags assignment) {
+        Optional<TestPlanEntity> plan = testPlanRepository.findByApplicationIdAndStageIdAndId(
+                assignment.applicationId(), assignment.stageId(), assignment.testPlanId());
+        if (plan.isEmpty()) {
+            return Optional.empty();
+        }
+        plan.get()
+            .setTags(resolveActiveTags(assignment.tagIds()));
+        return Optional.of(testPlanEntityMapper.mapEntityToPersistedTestPlan(testPlanRepository.save(plan.get())));
+    }
+
+    private Set<TagEntity> resolveActiveTags(java.util.List<Long> tagIds) {
+        if (tagIds.stream()
+                  .anyMatch(id -> id == null || id < 1)
+                || tagIds.stream()
+                         .distinct()
+                         .count() != tagIds.size()) {
+            throw new TagAssignmentException();
+        }
+        if (tagIds.isEmpty()) {
+            return Set.of();
+        }
+        // Lock in ID order so assignment cannot race tag retirement and concurrent batches stay deadlock-safe.
+        Set<TagEntity> activeTags = tagRepository.findAllByIdForUpdate(tagIds.stream()
+                                                                             .sorted()
+                                                                             .toList())
+                                                 .stream()
+                                                 .filter(tag -> !tag.isRetired())
+                                                 .collect(java.util.stream.Collectors.toSet());
+        if (activeTags.size() != tagIds.size()) {
+            throw new TagAssignmentException();
+        }
+        return activeTags;
     }
 
     @Override

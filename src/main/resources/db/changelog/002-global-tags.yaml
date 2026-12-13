@@ -1,0 +1,92 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-global-tags
+      author: trails
+      changes:
+        - createTable:
+            tableName: tag_entity
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: label
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: normalized_label
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(2000)
+              - column:
+                  name: retired
+                  type: TINYINT
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: tag_entity
+            columnNames: normalized_label
+            constraintName: uq_tag_entity_normalized_label
+        - createTable:
+            tableName: test_plan_tag
+            columns:
+              - column:
+                  name: test_plan_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_test_plan_tag_plan
+                    references: test_plan_entity(id)
+              - column:
+                  name: tag_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_test_plan_tag_tag
+                    references: tag_entity(id)
+        - addPrimaryKey:
+            tableName: test_plan_tag
+            columnNames: test_plan_id, tag_id
+            constraintName: pk_test_plan_tag
+        - createIndex:
+            tableName: test_plan_tag
+            indexName: idx_test_plan_tag_tag
+            columns:
+              - column:
+                  name: tag_id
+        - createTable:
+            tableName: test_run_result_tag
+            columns:
+              - column:
+                  name: test_run_result_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_test_run_tag_result
+                    references: test_run_result_entity(id)
+              - column:
+                  name: tag_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_test_run_tag_tag
+                    references: tag_entity(id)
+        - addPrimaryKey:
+            tableName: test_run_result_tag
+            columnNames: test_run_result_id, tag_id
+            constraintName: pk_test_run_result_tag
+        - createIndex:
+            tableName: test_run_result_tag
+            indexName: idx_test_run_tag_tag
+            columns:
+              - column:
+                  name: tag_id

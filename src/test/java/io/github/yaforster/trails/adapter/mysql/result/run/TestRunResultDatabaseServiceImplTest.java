@@ -50,7 +50,9 @@ class TestRunResultDatabaseServiceImplTest {
     private final TestRunResultWriter testRunResultWriter = new TestRunResultWriter(testSetResultPersistence,
             testPathResultPersistence, actionResultPersistence, downloadedFilePersistence);
     private final TestRunResultDatabaseServiceImpl service = new TestRunResultDatabaseServiceImpl(repository, mapper,
-            stageDatabaseService, testPlanDatabaseService, statisticsCalculator, testRunResultWriter);
+            stageDatabaseService, testPlanDatabaseService, statisticsCalculator, testRunResultWriter,
+            Mockito.mock(io.github.yaforster.trails.adapter.mysql.tag.TagRepository.class),
+            Mockito.mock(TagFilteredTestRunQuery.class));
 
     @Test
     void listTestRuns_ShouldReturnEmpty_WhenStageMissing() {

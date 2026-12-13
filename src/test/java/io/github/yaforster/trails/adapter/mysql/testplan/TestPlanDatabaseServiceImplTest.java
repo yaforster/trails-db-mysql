@@ -44,7 +44,8 @@ class TestPlanDatabaseServiceImplTest {
     private final TestPlanPromotionService promotionService = Mockito.mock(TestPlanPromotionService.class);
     private final TestPlanDatabaseServiceImpl service = new TestPlanDatabaseServiceImpl(testPlanRepository,
             actionRepository, testPlanEntityMapper, instructionResolutionService, actionReferenceResolver,
-            promotionService);
+            promotionService, Mockito.mock(io.github.yaforster.trails.adapter.mysql.tag.TagRepository.class),
+            Mockito.mock(TagFilteredTestPlanQuery.class));
 
     @Test
     void storeTestPlan_ShouldResolveNextActionsAndReturnPersisted() {

@@ -1,6 +1,8 @@
 package io.github.yaforster.trails.adapter.mysql.result.run;
 
 import io.github.yaforster.trails.adapter.mysql.SpringPageMapper;
+import io.github.yaforster.trails.adapter.mysql.tag.TagEntity;
+import io.github.yaforster.trails.adapter.mysql.tag.TagRepository;
 import io.github.yaforster.trails.app.services.StageDatabaseService;
 import io.github.yaforster.trails.app.services.TestPlanDatabaseService;
 import io.github.yaforster.trails.app.services.TestPlanDatabaseService.PersistedTestPlanDetails;
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
+import java.util.Set;
 
 @AllArgsConstructor
 @Service
@@ -29,6 +32,8 @@ public class TestRunResultDatabaseServiceImpl implements TestRunResultDatabaseSe
     private final TestPlanDatabaseService testPlanDatabaseService;
     private final TestRunStatisticsCalculator statisticsCalculator;
     private final TestRunResultWriter testRunResultWriter;
+    private final TagRepository tagRepository;
+    private final TagFilteredTestRunQuery tagFilteredRuns;
 
     @Override
     public Optional<PersistedTestRunResult> getTestRunResult(TestRunResultDetails testRunResultDetails) {
@@ -52,8 +57,14 @@ public class TestRunResultDatabaseServiceImpl implements TestRunResultDatabaseSe
             return Optional.empty();
         }
         Pageable pageable = PageRequest.of(testRunPage.page(), testRunPage.size());
-        Page<TestRunResultEntity> pagedEntities = repository.findByApplicationIdAndStageIdOrderByIdDesc(
-                testRunPage.applicationId(), testRunPage.stageId(), pageable);
+        Page<TestRunResultEntity> pagedEntities = testRunPage.tagFilter()
+                                                             .tagIds()
+                                                             .isEmpty()
+                                                                     ? repository.findByApplicationIdAndStageIdOrderByIdDesc(
+                                                                             testRunPage.applicationId(),
+                                                                             testRunPage.stageId(), pageable)
+                                                                     : tagFilteredRuns.find(testRunPage,
+                                                                             (PageRequest) pageable);
         Page<PersistedTestRunResult> runs = pagedEntities.map(testRunResultEntityMapper::toPersisted);
         PagedResult<PersistedTestRunResult> result = SpringPageMapper.toPagedResult(runs);
         return Optional.of(result);
@@ -101,6 +112,14 @@ public class TestRunResultDatabaseServiceImpl implements TestRunResultDatabaseSe
     @Transactional
     public PersistedTestRunResult storeTestRunResult(TestRunResult result) {
         TestRunResultEntity entity = testRunResultEntityMapper.toEntity(result);
+        Set<TagEntity> runTags = tagRepository.findAllById(result.tagIds())
+                                              .stream()
+                                              .collect(java.util.stream.Collectors.toSet());
+        if (runTags.size() != result.tagIds()
+                                    .size()) {
+            throw new IllegalStateException("Accepted test-run tag snapshot refers to a missing tag.");
+        }
+        entity.setTags(runTags);
         TestRunResultEntity storedTestRunResult = repository.save(entity);
         testRunResultWriter.writeResults(storedTestRunResult.getId(), result.testResults());
         return testRunResultEntityMapper.toPersisted(storedTestRunResult);

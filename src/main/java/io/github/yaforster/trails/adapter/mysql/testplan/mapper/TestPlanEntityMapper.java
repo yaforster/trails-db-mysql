@@ -33,7 +33,7 @@ public class TestPlanEntityMapper {
                                            .collect(Collectors.toCollection(LinkedList::new));
         List<TestPlanGroup> groups = mapGroups(entity.getGroups());
         return new TestPlan(entity.getId(), entity.getApplicationId(), entity.getStageId(), entity.getLabel(), actions,
-                groups);
+                groups, tagIds(entity));
     }
 
     public TestPlan fromEntity(TestPlanEntity entity, UnaryOperator<ValueComputationInstruction> instructionResolver) {
@@ -43,7 +43,7 @@ public class TestPlanEntityMapper {
                                            .collect(Collectors.toCollection(LinkedList::new));
         List<TestPlanGroup> groups = mapGroups(entity.getGroups());
         return new TestPlan(entity.getId(), entity.getApplicationId(), entity.getStageId(), entity.getLabel(), actions,
-                groups);
+                groups, tagIds(entity));
     }
 
     public TestPlanEntity toEntity(TestPlan testPlan) {
@@ -120,7 +120,15 @@ public class TestPlanEntityMapper {
     public PersistedTestPlan mapEntityToPersistedTestPlan(TestPlanEntity entity) {
         List<TestPlanGroup> groups = mapGroups(entity.getGroups());
         return new PersistedTestPlan(entity.getId(), entity.getApplicationId(), entity.getStageId(), entity.getLabel(),
-                entity.isRetired(), groups);
+                entity.isRetired(), groups, tagIds(entity));
+    }
+
+    private List<Long> tagIds(TestPlanEntity entity) {
+        return entity.getTags()
+                     .stream()
+                     .map(tag -> tag.getId())
+                     .sorted()
+                     .toList();
     }
 
 }

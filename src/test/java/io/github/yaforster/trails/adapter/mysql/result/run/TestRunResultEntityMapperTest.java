@@ -22,7 +22,7 @@ class TestRunResultEntityMapperTest {
     void toPersisted_ShouldMapEntityToPersistedResult() {
         Timestamp timestamp = Timestamp.valueOf("2026-01-02 03:04:05");
         TestRunResultEntity entity = new TestRunResultEntity(44L, 11L, 22L, 33L, timestamp, TestRunStatus.SUCCESS,
-                "label");
+                "label", java.util.Set.of());
         when(resultIndicatorMapper.toResultIndicator(TestRunStatus.SUCCESS)).thenReturn(ResultIndicator.SUCCESS);
 
         PersistedTestRunResult result = mapper.toPersisted(entity);

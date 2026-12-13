@@ -12,6 +12,7 @@ import io.github.yaforster.trails.app.services.ElementDatabaseService;
 import io.github.yaforster.trails.app.services.ScreenshotDatabaseService;
 import io.github.yaforster.trails.app.services.StageDatabaseService;
 import io.github.yaforster.trails.app.services.TestDataDatabaseService;
+import io.github.yaforster.trails.app.services.TagDatabaseService;
 import io.github.yaforster.trails.app.services.TestPathResultPersistence;
 import io.github.yaforster.trails.app.services.TestPathResultQueryService;
 import io.github.yaforster.trails.app.services.TestPlanDatabaseService;
@@ -46,14 +47,14 @@ public class TrailsMysqlAutoConfiguration {
             ActionResultQueryService actionResultQueryService, ActionResultPersistence actionResultPersistence,
             ActionResultScreenshotQueryService actionResultScreenshotQueryService,
             ArtifactQueryService artifactQueryService, DownloadedFilePersistence downloadedFilePersistence,
-            UserProfileService userProfileService) {
+            UserProfileService userProfileService, TagDatabaseService tagDatabaseService) {
         TrailsPersistenceRegistration.Ports ports = new TrailsPersistenceRegistration.Ports(applicationDatabaseService,
                 deploymentDatabaseService, stageDatabaseService, elementDatabaseService, screenshotDatabaseService,
                 testDataDatabaseService, testPlanDatabaseService, actionQueryService, testRunResultDatabaseService,
                 testSetResultQueryService, testSetResultPersistence, testPathResultQueryService,
                 testPathResultPersistence, actionResultQueryService, actionResultPersistence,
-                actionResultScreenshotQueryService, artifactQueryService, downloadedFilePersistence,
-                userProfileService);
+                actionResultScreenshotQueryService, artifactQueryService, downloadedFilePersistence, userProfileService,
+                tagDatabaseService);
         return new TrailsPersistenceRegistration(new AdapterId("mysql"), ports);
     }
 

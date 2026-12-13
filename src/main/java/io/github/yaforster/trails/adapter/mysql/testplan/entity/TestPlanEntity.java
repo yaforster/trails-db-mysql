@@ -1,6 +1,7 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.entity;
 
 import jakarta.persistence.*;
+import io.github.yaforster.trails.adapter.mysql.tag.TagEntity;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,6 +11,8 @@ import org.hibernate.annotations.JdbcTypeCode;
 
 import java.sql.Types;
 import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Entity
 @Getter
@@ -32,5 +35,8 @@ public class TestPlanEntity {
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "test_plan_id", nullable = false)
     private List<TestPlanGroupEntity> groups;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "test_plan_tag", joinColumns = @JoinColumn(name = "test_plan_id"), inverseJoinColumns = @JoinColumn(name = "tag_id"))
+    private Set<TagEntity> tags = new LinkedHashSet<>();
 
 }
