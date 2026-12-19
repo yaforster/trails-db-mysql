@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 
 @Component
 @AllArgsConstructor
@@ -14,11 +15,11 @@ public class ResultEntityMapper {
     private final List<ResultEntityVariantMapper> variants;
 
     public ResultEntity toEntity(Long testPathResultId, int executionOrder, Result result) {
-        ResultEntity entity = variants.stream()
-                                      .filter(variant -> variant.supports(result))
-                                      .findFirst()
-                                      .map(variant -> variant.toEntity(result))
-                                      .orElseGet(TechnicalFailureEntity::new);
+        Optional<ResultEntityVariantMapper> variant = variants.stream()
+                                                              .filter(candidate -> candidate.supports(result))
+                                                              .findFirst();
+        ResultEntity entity = variant.map(candidate -> candidate.toEntity(result))
+                                     .orElseGet(TechnicalFailureEntity::new);
 
         entity.setTestPathResultId(testPathResultId);
         entity.setExecutionOrder(executionOrder);

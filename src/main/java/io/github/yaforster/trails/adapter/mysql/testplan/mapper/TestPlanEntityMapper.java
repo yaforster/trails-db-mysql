@@ -32,8 +32,9 @@ public class TestPlanEntityMapper {
                                            .map(actionMapper::fromEntity)
                                            .collect(Collectors.toCollection(LinkedList::new));
         List<TestPlanGroup> groups = mapGroups(entity.getGroups());
+        List<Long> tagIds = tagIds(entity);
         return new TestPlan(entity.getId(), entity.getApplicationId(), entity.getStageId(), entity.getLabel(), actions,
-                groups, tagIds(entity));
+                groups, tagIds);
     }
 
     public TestPlan fromEntity(TestPlanEntity entity, UnaryOperator<ValueComputationInstruction> instructionResolver) {
@@ -42,20 +43,23 @@ public class TestPlanEntityMapper {
                                            .map(action -> actionMapper.fromEntity(action, instructionResolver))
                                            .collect(Collectors.toCollection(LinkedList::new));
         List<TestPlanGroup> groups = mapGroups(entity.getGroups());
+        List<Long> tagIds = tagIds(entity);
         return new TestPlan(entity.getId(), entity.getApplicationId(), entity.getStageId(), entity.getLabel(), actions,
-                groups, tagIds(entity));
+                groups, tagIds);
     }
 
     public TestPlanEntity toEntity(TestPlan testPlan) {
+        Long applicationId = testPlan.getApplicationID();
+        Long stageId = testPlan.getStageID();
         TestPlanEntity entity = new TestPlanEntity();
         entity.setId(null);
-        entity.setApplicationId(testPlan.getApplicationID());
-        entity.setStageId(testPlan.getStageID());
+        entity.setApplicationId(applicationId);
+        entity.setStageId(stageId);
         entity.setLabel(testPlan.getLabel());
         List<ActionEntity> actionEntities = testPlan.getActions()
                                                     .stream()
-                                                    .map(action -> actionMapper.toEntity(action,
-                                                            testPlan.getApplicationID(), testPlan.getStageID()))
+                                                    .map(action -> actionMapper.toEntity(action, applicationId,
+                                                            stageId))
                                                     .collect(Collectors.toCollection(LinkedList::new));
         entity.setTestSteps(actionEntities);
         List<TestPlanGroupEntity> groups = mapGroupsToEntities(testPlan.getGroups());
@@ -64,15 +68,17 @@ public class TestPlanEntityMapper {
     }
 
     public TestPlanEntity toEntity(TestPlanDefinition definition) {
+        Long applicationId = definition.applicationID();
+        Long stageId = definition.stageID();
         TestPlanEntity entity = new TestPlanEntity();
         entity.setId(null);
-        entity.setApplicationId(definition.applicationID());
-        entity.setStageId(definition.stageID());
+        entity.setApplicationId(applicationId);
+        entity.setStageId(stageId);
         entity.setLabel(definition.label());
         List<ActionEntity> actionEntities = definition.actions()
                                                       .stream()
-                                                      .map(action -> actionMapper.toEntity(action,
-                                                              definition.applicationID(), definition.stageID()))
+                                                      .map(action -> actionMapper.toEntity(action, applicationId,
+                                                              stageId))
                                                       .collect(Collectors.toCollection(ArrayList::new));
         entity.setTestSteps(actionEntities);
         List<TestPlanGroupEntity> groups = mapGroupsToEntities(definition.groups());
@@ -119,8 +125,9 @@ public class TestPlanEntityMapper {
 
     public PersistedTestPlan mapEntityToPersistedTestPlan(TestPlanEntity entity) {
         List<TestPlanGroup> groups = mapGroups(entity.getGroups());
+        List<Long> tagIds = tagIds(entity);
         return new PersistedTestPlan(entity.getId(), entity.getApplicationId(), entity.getStageId(), entity.getLabel(),
-                entity.isRetired(), groups, tagIds(entity));
+                entity.isRetired(), groups, tagIds);
     }
 
     private List<Long> tagIds(TestPlanEntity entity) {

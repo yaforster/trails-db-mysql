@@ -21,12 +21,13 @@ import io.github.yaforster.trails.core.persisted.PersistedTestPlan;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
@@ -111,10 +112,11 @@ public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
             return Optional.empty();
         }
         TestPlanEntity sourcePlan = source.get();
-        Set<TagEntity> activeTags = resolveActiveTags(sourcePlan.getTags()
-                                                                .stream()
-                                                                .map(TagEntity::getId)
-                                                                .toList());
+        List<Long> sourceTagIds = sourcePlan.getTags()
+                                            .stream()
+                                            .map(TagEntity::getId)
+                                            .toList();
+        Set<TagEntity> activeTags = resolveActiveTags(sourceTagIds);
         Optional<TestPlanCopy> copy = promotionService.copyToStage(sourcePlan, testPlanPromotion.targetStageId());
         if (copy.isEmpty()) {
             return Optional.empty();
@@ -155,12 +157,12 @@ public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
 
     @Override
     public PagedResult<PersistedTestPlan> getTestPlans(TestPlanPage testPlanPage) {
-        Pageable pageable = PageRequest.of(testPlanPage.page(), testPlanPage.size());
+        PageRequest pageable = PageRequest.of(testPlanPage.page(), testPlanPage.size());
         Page<TestPlanEntity> testPlans;
-        if (!testPlanPage.tagFilter()
-                         .tagIds()
-                         .isEmpty()) {
-            testPlans = tagFilteredPlans.find(testPlanPage, (PageRequest) pageable);
+        List<Long> tagIds = testPlanPage.tagFilter()
+                                        .tagIds();
+        if (!tagIds.isEmpty()) {
+            testPlans = tagFilteredPlans.find(testPlanPage, pageable);
         } else if (testPlanPage.includeRetired()) {
             testPlans = testPlanRepository.findByApplicationIdAndStageId(testPlanPage.applicationId(),
                     testPlanPage.stageId(), pageable);
@@ -182,10 +184,12 @@ public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
         }
         plan.get()
             .setTags(resolveActiveTags(assignment.tagIds()));
-        return Optional.of(testPlanEntityMapper.mapEntityToPersistedTestPlan(testPlanRepository.save(plan.get())));
+        TestPlanEntity storedPlan = testPlanRepository.save(plan.get());
+        PersistedTestPlan persistedPlan = testPlanEntityMapper.mapEntityToPersistedTestPlan(storedPlan);
+        return Optional.of(persistedPlan);
     }
 
-    private Set<TagEntity> resolveActiveTags(java.util.List<Long> tagIds) {
+    private Set<TagEntity> resolveActiveTags(List<Long> tagIds) {
         if (tagIds.stream()
                   .anyMatch(id -> id == null || id < 1)
                 || tagIds.stream()
@@ -197,12 +201,13 @@ public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
             return Set.of();
         }
         // Lock in ID order so assignment cannot race tag retirement and concurrent batches stay deadlock-safe.
-        Set<TagEntity> activeTags = tagRepository.findAllByIdForUpdate(tagIds.stream()
-                                                                             .sorted()
-                                                                             .toList())
+        List<Long> orderedTagIds = tagIds.stream()
+                                         .sorted()
+                                         .toList();
+        Set<TagEntity> activeTags = tagRepository.findAllByIdForUpdate(orderedTagIds)
                                                  .stream()
                                                  .filter(tag -> !tag.isRetired())
-                                                 .collect(java.util.stream.Collectors.toSet());
+                                                 .collect(Collectors.toSet());
         if (activeTags.size() != tagIds.size()) {
             throw new TagAssignmentException();
         }

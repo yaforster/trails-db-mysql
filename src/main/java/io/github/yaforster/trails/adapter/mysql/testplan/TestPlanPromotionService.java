@@ -6,13 +6,15 @@ import io.github.yaforster.trails.adapter.mysql.testplan.entity.PositionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.TestPlanEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.TestPlanGroupEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.promotion.ActionDetailsCopyService;
+import io.github.yaforster.trails.adapter.mysql.tag.TagEntity;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -28,22 +30,22 @@ public class TestPlanPromotionService {
         if (!hasOnlySourceActionReferences(source)) {
             return Optional.empty();
         }
-        Optional<Map<Long, ActionEntity>> copiedActions = copyActions(source, targetStageId);
-        if (copiedActions.isEmpty()) {
-            return Optional.empty();
-        }
+        return copyActions(source, targetStageId).map(actions -> copyPlan(source, targetStageId, actions));
+    }
+
+    private TestPlanCopy copyPlan(TestPlanEntity source, Long targetStageId,
+            Map<Long, ActionEntity> actionsBySourceId) {
         List<TestPlanGroupEntity> copiedGroups = copyGroups(source.getGroups());
-        Map<Long, ActionEntity> actionsBySourceId = copiedActions.get();
         List<ActionEntity> testSteps = new ArrayList<>(actionsBySourceId.values());
+        Set<TagEntity> tags = new LinkedHashSet<>(source.getTags());
         TestPlanEntity copy = new TestPlanEntity().setApplicationId(source.getApplicationId())
                                                   .setStageId(targetStageId)
                                                   .setLabel(source.getLabel())
                                                   .setRetired(false)
                                                   .setTestSteps(testSteps)
                                                   .setGroups(copiedGroups)
-                                                  .setTags(new java.util.LinkedHashSet<>(source.getTags()));
-        TestPlanCopy testPlanCopy = new TestPlanCopy(copy, actionsBySourceId);
-        return Optional.of(testPlanCopy);
+                                                  .setTags(tags);
+        return new TestPlanCopy(copy, actionsBySourceId);
     }
 
     private Optional<Map<Long, ActionEntity>> copyActions(TestPlanEntity source, Long targetStageId) {

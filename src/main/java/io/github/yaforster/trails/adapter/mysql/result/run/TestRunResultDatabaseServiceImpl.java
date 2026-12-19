@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Service
@@ -112,11 +113,11 @@ public class TestRunResultDatabaseServiceImpl implements TestRunResultDatabaseSe
     @Transactional
     public PersistedTestRunResult storeTestRunResult(TestRunResult result) {
         TestRunResultEntity entity = testRunResultEntityMapper.toEntity(result);
-        Set<TagEntity> runTags = tagRepository.findAllById(result.tagIds())
+        var tagIds = result.tagIds();
+        Set<TagEntity> runTags = tagRepository.findAllById(tagIds)
                                               .stream()
-                                              .collect(java.util.stream.Collectors.toSet());
-        if (runTags.size() != result.tagIds()
-                                    .size()) {
+                                              .collect(Collectors.toSet());
+        if (runTags.size() != tagIds.size()) {
             throw new IllegalStateException("Accepted test-run tag snapshot refers to a missing tag.");
         }
         entity.setTags(runTags);

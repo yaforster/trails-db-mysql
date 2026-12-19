@@ -5,6 +5,8 @@ import io.github.yaforster.trails.core.persisted.PersistedTestRunResult;
 import io.github.yaforster.trails.core.test.TestRunResult;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 import java.util.List;
 
 @AllArgsConstructor
@@ -15,13 +17,13 @@ public class TestRunResultEntityMapper {
 
     public PersistedTestRunResult toPersisted(TestRunResultEntity entity) {
         ResultIndicator indicator = resultIndicatorMapper.toResultIndicator(entity.getStatus());
-        return new PersistedTestRunResult(
-                entity.getId(), entity.getApplicationId(), entity.getStageId(), entity.getTestPlanId(),
-                entity.getTimestamp(), indicator, entity.getLabel(), entity.getTags()
-                                                                           .stream()
-                                                                           .map(tag -> tag.getId())
-                                                                           .sorted()
-                                                                           .toList());
+        List<Long> tagIds = entity.getTags()
+                                  .stream()
+                                  .map(tag -> tag.getId())
+                                  .sorted()
+                                  .toList();
+        return new PersistedTestRunResult(entity.getId(), entity.getApplicationId(), entity.getStageId(),
+                entity.getTestPlanId(), entity.getTimestamp(), indicator, entity.getLabel(), tagIds);
     }
 
     public TestRunResultEntity toEntity(TestRunResult result) {

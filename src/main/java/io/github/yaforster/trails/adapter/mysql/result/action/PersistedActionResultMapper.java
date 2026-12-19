@@ -1,9 +1,11 @@
 package io.github.yaforster.trails.adapter.mysql.result.action;
 
-import io.github.yaforster.trails.core.persisted.PersistedActionResult;
 import io.github.yaforster.trails.core.persisted.ActionResultType;
+import io.github.yaforster.trails.core.persisted.PersistedActionResult;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -14,16 +16,22 @@ public class PersistedActionResultMapper {
 
     public PersistedActionResult fromEntity(ResultEntity entity) {
         ActionResultType resultType = actionResultTypeMapper.fromEntity(entity);
-        String exceptionMessage = mapExceptionMessage(entity);
-        return new PersistedActionResult(entity.getId(), entity.getTestPathResultId(), entity.getActionId(),
-                entity.getLabel(), entity.getMessage(), resultType, exceptionMessage);
+        Optional<String> failureMessage = mapExceptionMessage(entity);
+        String persistedFailureMessage = failureMessage.orElse(null);
+        Long resultId = entity.getId();
+        Long pathId = entity.getTestPathResultId();
+        Long actionId = entity.getActionId();
+        String label = entity.getLabel();
+        String message = entity.getMessage();
+        return new PersistedActionResult(resultId, pathId, actionId, label, message, resultType,
+                persistedFailureMessage);
     }
 
-    private String mapExceptionMessage(ResultEntity entity) {
+    private Optional<String> mapExceptionMessage(ResultEntity entity) {
         if (entity instanceof TechnicalFailureEntity technicalFailure) {
-            return getTechnicalFailureMessage(technicalFailure);
+            return Optional.of(getTechnicalFailureMessage(technicalFailure));
         }
-        return null;
+        return Optional.empty();
     }
 
     private String getTechnicalFailureMessage(TechnicalFailureEntity technicalFailure) {

@@ -45,7 +45,11 @@ public class TestDataEntityMapper {
                                            .stream()
                                            .map(value -> new TestDataEntry(value.getKey(), value.getValue()))
                                            .toList();
-        return new TestDataSet(entity.getId(), entity.getLabel(), entity.getCreationDate(), values, entity.isRetired());
+        Long id = entity.getId();
+        String label = entity.getLabel();
+        var creationDate = entity.getCreationDate();
+        boolean retired = entity.isRetired();
+        return new TestDataSet(id, label, creationDate, values, retired);
     }
 
     private TestDataEntryEntity toEntryEntity(TestDataSetEntity testDataSet, TestDataEntry value) {

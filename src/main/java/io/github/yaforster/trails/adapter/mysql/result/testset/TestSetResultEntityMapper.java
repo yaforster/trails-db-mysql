@@ -14,10 +14,11 @@ import java.util.Optional;
 public class TestSetResultEntityMapper {
 
     public TestSetResultEntity toEntity(Long testRunId, TestSetResult testSetResult) {
-        TestCaseResultEntity testCase = toEntity(testSetResult.testCaseResult());
-        String browserName = Optional.ofNullable(testSetResult.browserToRunIn())
-                                     .map(Browser::name)
-                                     .orElse(null);
+        Optional<TestCaseResultEntity> testCaseResult = toEntity(testSetResult.testCaseResult());
+        TestCaseResultEntity testCase = testCaseResult.orElse(null);
+        Optional<Browser> browser = Optional.ofNullable(testSetResult.browserToRunIn());
+        String browserName = browser.map(Browser::name)
+                                    .orElse(null);
         return new TestSetResultEntity().setTestCaseResult(testCase)
                                         .setTotalRunTime(testSetResult.totalRunTime())
                                         .setTestRunId(testRunId)
@@ -28,13 +29,12 @@ public class TestSetResultEntityMapper {
     public PersistedTestSetResult toPersisted(TestSetResultEntity entity, Long applicationId, Long stageId,
             Long testRunId) {
         Browser browserToRunIn = Browser.parse(entity.getBrowser());
-        OffsetDateTime timestamp = Optional.ofNullable(entity.getTestCaseResult())
-                                           .map(TestCaseResultEntity::getTimestamp)
+        Optional<TestCaseResultEntity> testCase = Optional.ofNullable(entity.getTestCaseResult());
+        OffsetDateTime timestamp = testCase.map(TestCaseResultEntity::getTimestamp)
                                            .map(value -> value.toInstant()
                                                               .atOffset(ZoneOffset.UTC))
                                            .orElse(PersistedTestSetResult.NO_TEST_CASE_TIMESTAMP);
-        Browser testedInBrowser = Optional.ofNullable(entity.getTestCaseResult())
-                                          .map(TestCaseResultEntity::getTestedInBrowser)
+        Browser testedInBrowser = testCase.map(TestCaseResultEntity::getTestedInBrowser)
                                           .filter(browser -> !browser.isBlank())
                                           .map(Browser::parse)
                                           .orElse(browserToRunIn);
@@ -43,15 +43,19 @@ public class TestSetResultEntityMapper {
                 browserToRunIn, entity.getTestPlanLabel(), timestamp, testedInBrowser);
     }
 
-    private TestCaseResultEntity toEntity(TestCaseResult testCaseResult) {
-        if (testCaseResult == null) {
-            return null;
-        }
+    private Optional<TestCaseResultEntity> toEntity(TestCaseResult testCaseResult) {
+        return Optional.ofNullable(testCaseResult)
+                       .map(this::mapTestCase);
+    }
+
+    private TestCaseResultEntity mapTestCase(TestCaseResult testCaseResult) {
         String browserName = Optional.ofNullable(testCaseResult.testedInBrowser())
                                      .map(Browser::name)
                                      .orElse(null);
-        return new TestCaseResultEntity().setTimestamp(testCaseResult.timestamp())
-                                         .setTestedInBrowser(browserName);
+        TestCaseResultEntity entity = new TestCaseResultEntity();
+        entity.setTimestamp(testCaseResult.timestamp());
+        entity.setTestedInBrowser(browserName);
+        return entity;
     }
 
 }
