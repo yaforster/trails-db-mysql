@@ -9,6 +9,7 @@ import io.github.yaforster.trails.core.deletion.DeletionFailure;
 import io.github.yaforster.trails.core.deletion.DeletionNotFound;
 import io.github.yaforster.trails.core.deletion.DeletionSuccess;
 import io.github.yaforster.trails.core.persisted.PersistedStage;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.data.domain.PageImpl;
@@ -33,6 +34,7 @@ class StageDatabaseServiceImplTest {
     private final StageDatabaseServiceImpl service = new StageDatabaseServiceImpl(repository, stageEntityMapper);
 
     @Test
+    @DisplayName("Store Stage Should Delegate To Mapper And Repository")
     void storeStage_ShouldDelegateToMapperAndRepository() {
         StageDefinition definition = new StageDefinition("label", "https://x", List.of());
         StageEntity entity = new StageEntity();
@@ -48,6 +50,7 @@ class StageDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Get Stages Should Map Page")
     void getStages_ShouldMapPage() {
         StageEntity entity = new StageEntity().setId(1L);
         PersistedStage persisted = Mockito.mock(PersistedStage.class);
@@ -64,6 +67,7 @@ class StageDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Get Stage Should Map Optional")
     void getStage_ShouldMapOptional() {
         StageEntity entity = new StageEntity().setId(2L);
         PersistedStage persisted = Mockito.mock(PersistedStage.class);
@@ -77,6 +81,7 @@ class StageDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Get Stage Should Return Empty When Missing")
     void getStage_ShouldReturnEmpty_WhenMissing() {
         when(repository.findByIdAndApplicationId(2L, 3L)).thenReturn(Optional.empty());
 
@@ -86,6 +91,7 @@ class StageDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Delete Stage Should Return Not Found When Entity Missing")
     void deleteStage_ShouldReturnNotFound_WhenEntityMissing() {
         when(repository.findByIdAndApplicationId(2L, 3L)).thenReturn(Optional.empty());
 
@@ -95,6 +101,7 @@ class StageDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Delete Stage Should Return Success When Retire Works")
     void deleteStage_ShouldReturnSuccess_WhenRetireWorks() {
         StageEntity entity = new StageEntity().setId(2L);
         when(repository.findByIdAndApplicationId(2L, 3L)).thenReturn(Optional.of(entity));
@@ -108,6 +115,7 @@ class StageDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Delete Stage Should Return Failure When Retire Throws")
     void deleteStage_ShouldReturnFailure_WhenRetireThrows() {
         StageEntity entity = new StageEntity().setId(2L);
         when(repository.findByIdAndApplicationId(2L, 3L)).thenReturn(Optional.of(entity));
@@ -120,6 +128,7 @@ class StageDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Has Stages Should Delegate To Repository")
     void hasStages_ShouldDelegateToRepository() {
         when(repository.existsByApplicationIdAndRetiredFalse(3L)).thenReturn(true);
 
@@ -127,6 +136,7 @@ class StageDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Find Application IDs With Stages Should Delegate To Repository")
     void findApplicationIdsWithStages_ShouldDelegateToRepository() {
         when(repository.findApplicationIdsWithActiveStages(List.of(3L, 4L))).thenReturn(Set.of(3L));
 
@@ -138,6 +148,7 @@ class StageDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Find Application IDs With Stages Should Not Query Repository When Input Is Empty")
     void findApplicationIdsWithStages_ShouldNotQueryRepository_WhenInputIsEmpty() {
         Set<Long> result = service.findApplicationIdsWithStages(
                 new StageDatabaseService.ApplicationsWithStages(List.of()));

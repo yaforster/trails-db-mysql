@@ -1,6 +1,7 @@
 package io.github.yaforster.trails.adapter.mysql.result.testpath;
 
 import io.github.yaforster.trails.app.services.TestPathResultPersistence;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -15,6 +16,7 @@ class TestPathResultPersistenceServiceImplTest {
             repository);
 
     @Test
+    @DisplayName("Store Should Return Stored Path ID")
     void store_ShouldReturnStoredPathId() {
         TestPathResultEntity storedEntity = new TestPathResultEntity().setId(8L);
         when(repository.save(any(TestPathResultEntity.class))).thenReturn(storedEntity);

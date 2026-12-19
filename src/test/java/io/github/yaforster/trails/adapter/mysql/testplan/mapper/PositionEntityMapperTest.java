@@ -1,19 +1,23 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper;
 
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.PositionEntity;
-import io.github.yaforster.trails.core.TrailsTest;
 import io.github.yaforster.trails.core.test.Position;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class PositionEntityMapperTest extends TrailsTest {
+class PositionEntityMapperTest {
 
     private final PositionEntityMapper mapper = new PositionEntityMapper();
 
     @Test
+    @DisplayName("From Entity Should Map Position Entity To Position")
     void fromEntity_ShouldMapPositionEntityToPosition() {
-        PositionEntity entity = getInstancioOf(PositionEntity.class).create();
+        PositionEntity entity = new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
+                                                    .setYCoordinatePixels(BigDecimal.TEN);
 
         Position result = mapper.fromEntity(entity);
 
@@ -23,14 +27,38 @@ class PositionEntityMapperTest extends TrailsTest {
     }
 
     @Test
-    void toEntity_ShouldMapPositionToPositionEntityAndResetId() {
-        Position position = getInstancioOf(Position.class).create();
+    @DisplayName("To Entity Should Map Position To Position Entity And Reset ID (result)")
+    void toEntity_ShouldMapPositionToPositionEntityAndResetId_ResultPresent() {
+        Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
 
         PositionEntity result = mapper.toEntity(position);
-
         assertNotNull(result);
+    }
+
+    @Test
+    @DisplayName("To Entity Should Map Position To Position Entity And Reset ID (id)")
+    void toEntity_ShouldMapPositionToPositionEntityAndResetId_IdAbsent() {
+        Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
+
+        PositionEntity result = mapper.toEntity(position);
         assertNull(result.getId());
+    }
+
+    @Test
+    @DisplayName("To Entity Should Map Position To Position Entity And Reset ID (x coordinate pixels)")
+    void toEntity_ShouldMapPositionToPositionEntityAndResetId_XCoordinatePixels() {
+        Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
+
+        PositionEntity result = mapper.toEntity(position);
         assertEquals(position.xCoordinatePixels(), result.getXCoordinatePixels());
+    }
+
+    @Test
+    @DisplayName("To Entity Should Map Position To Position Entity And Reset ID (y coordinate pixels)")
+    void toEntity_ShouldMapPositionToPositionEntityAndResetId_YCoordinatePixels() {
+        Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
+
+        PositionEntity result = mapper.toEntity(position);
         assertEquals(position.yCoordinatePixels(), result.getYCoordinatePixels());
     }
 

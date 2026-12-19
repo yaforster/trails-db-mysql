@@ -1,6 +1,7 @@
 package io.github.yaforster.trails.adapter.mysql;
 
 import io.github.yaforster.trails.sdk.composition.TrailsPersistenceRegistration;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,12 +20,14 @@ class TrailsMysqlAutoConfigurationTest {
     private TrailsPersistenceRegistration persistenceRegistration;
 
     @Test
+    @DisplayName("Should Register The Mysql Adapter Identifier")
     void shouldRegisterTheMysqlAdapterIdentifier() {
         assertThat(persistenceRegistration.adapterId()
                                           .value()).isEqualTo("mysql");
     }
 
     @Test
+    @DisplayName("Should Register Every Required Persistence Port")
     void shouldRegisterEveryRequiredPersistencePort() {
         assertThat(persistenceRegistration.ports()).hasNoNullFieldsOrProperties();
     }

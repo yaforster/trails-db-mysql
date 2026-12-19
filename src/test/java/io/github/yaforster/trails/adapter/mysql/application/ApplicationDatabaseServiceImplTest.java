@@ -8,6 +8,7 @@ import io.github.yaforster.trails.core.deletion.DeletionFailure;
 import io.github.yaforster.trails.core.deletion.DeletionNotFound;
 import io.github.yaforster.trails.core.deletion.DeletionSuccess;
 import io.github.yaforster.trails.core.persisted.PersistedApplication;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.data.domain.PageImpl;
@@ -29,6 +30,7 @@ class ApplicationDatabaseServiceImplTest {
             applicationEntityMapper);
 
     @Test
+    @DisplayName("Store Application Should Delegate To Mapper And Repository")
     void storeApplication_ShouldDelegateToMapperAndRepository() {
         ApplicationDefinition definition = new ApplicationDefinition("label");
         ApplicationEntity entity = new ApplicationEntity().setLabel("label");
@@ -45,6 +47,7 @@ class ApplicationDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Get Application Should Map Optional")
     void getApplication_ShouldMapOptional() {
         ApplicationEntity entity = new ApplicationEntity().setId(1L)
                                                           .setLabel("a");
@@ -60,6 +63,7 @@ class ApplicationDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Get Applications Should Map Page")
     void getApplications_ShouldMapPage() {
         ApplicationEntity entity = new ApplicationEntity().setId(2L)
                                                           .setLabel("b");
@@ -78,6 +82,7 @@ class ApplicationDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Delete Application Should Return Not Found When Entity Missing")
     void deleteApplication_ShouldReturnNotFound_WhenEntityMissing() {
         when(applicationRepository.findById(9L)).thenReturn(Optional.empty());
 
@@ -85,6 +90,7 @@ class ApplicationDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Delete Application Should Return Success When Retire Works")
     void deleteApplication_ShouldReturnSuccess_WhenRetireWorks() {
         ApplicationEntity entity = new ApplicationEntity().setId(9L)
                                                           .setLabel("app");
@@ -96,6 +102,7 @@ class ApplicationDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Delete Application Should Return Failure When Retire Throws")
     void deleteApplication_ShouldReturnFailure_WhenRetireThrows() {
         ApplicationEntity entity = new ApplicationEntity().setId(9L)
                                                           .setLabel("app");
@@ -107,6 +114,7 @@ class ApplicationDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Restore Application Should Return Success When Restore Works")
     void restoreApplication_ShouldReturnSuccess_WhenRestoreWorks() {
         ApplicationEntity entity = new ApplicationEntity().setId(9L)
                                                           .setLabel("app")

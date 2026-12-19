@@ -3,6 +3,7 @@ package io.github.yaforster.trails.adapter.mysql.element.screenshot;
 import io.github.yaforster.trails.app.services.ElementDatabaseService;
 import io.github.yaforster.trails.core.data.ElementType;
 import io.github.yaforster.trails.core.test.action.element.LocatorType;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,6 +36,7 @@ class ElementPromotionTransactionTest {
     }
 
     @Test
+    @DisplayName("Should Roll Back Copied Element when Screenshot Storage Fails")
     void shouldRollBackCopiedElement_whenScreenshotStorageFails() {
         ElementEntity source = new ElementEntity().setApplicationId(1L)
                                                   .setStageId(2L)

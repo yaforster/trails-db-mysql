@@ -5,12 +5,13 @@ import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.app.services.UserProfileService.UserPage;
 import io.github.yaforster.trails.app.services.UserProfileService.UserProfilePictureChange;
 import io.github.yaforster.trails.app.services.UserProfileService.UserProfileChange;
-import io.github.yaforster.trails.core.TrailsTest;
+import io.github.yaforster.trails.core.data.TrailsScreenshotFileBuilder;
 import io.github.yaforster.trails.core.data.TrailsScreenshotFile;
 import io.github.yaforster.trails.core.user.UserProfile;
 import io.github.yaforster.trails.core.user.UserProfilePicture;
 import io.github.yaforster.trails.core.user.UserProfilePictureResource;
 import io.github.yaforster.trails.core.user.UserProfileUpdate;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -19,17 +20,22 @@ import org.springframework.data.domain.PageRequest;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import javax.imageio.ImageIO;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-class UserProfileServiceImplTest extends TrailsTest {
+class UserProfileServiceImplTest {
 
     private final UserProfileRepository repository = mock(UserProfileRepository.class);
     private final UserProfileServiceImpl service = new UserProfileServiceImpl(repository);
 
     @Test
+    @DisplayName("Get Or Create Profile should Create ID Only Profile when Missing")
     void getOrCreateProfile_shouldCreateIdOnlyProfile_whenMissing() {
         UUID userId = UUID.randomUUID();
         when(repository.findById(userId)).thenReturn(Optional.empty());
@@ -42,6 +48,7 @@ class UserProfileServiceImplTest extends TrailsTest {
     }
 
     @Test
+    @DisplayName("Update Profile should Store Update Values")
     void updateProfile_shouldStoreUpdateValues() {
         UUID userId = UUID.randomUUID();
         UserProfileEntity entity = new UserProfileEntity().setUserId(userId);
@@ -57,6 +64,7 @@ class UserProfileServiceImplTest extends TrailsTest {
     }
 
     @Test
+    @DisplayName("Update Profile should Overwrite Existing Value With Null")
     void updateProfile_shouldOverwriteExistingValueWithNull() {
         UUID userId = UUID.randomUUID();
         UserProfileEntity entity = new UserProfileEntity().setUserId(userId)
@@ -72,6 +80,7 @@ class UserProfileServiceImplTest extends TrailsTest {
     }
 
     @Test
+    @DisplayName("Get Profile Picture should Return Empty when No Picture Exists")
     void getProfilePicture_shouldReturnEmpty_whenNoPictureExists() {
         UUID userId = UUID.randomUUID();
         when(repository.findById(userId)).thenReturn(Optional.of(new UserProfileEntity().setUserId(userId)));
@@ -82,10 +91,14 @@ class UserProfileServiceImplTest extends TrailsTest {
     }
 
     @Test
-    void updateProfilePicture_shouldStorePictureAndReturnResource() {
+    @DisplayName("Update Profile Picture should Store Picture And Return Resource")
+    void updateProfilePicture_shouldStorePictureAndReturnResource() throws IOException {
         UUID userId = UUID.randomUUID();
         UserProfileEntity entity = new UserProfileEntity().setUserId(userId);
-        TrailsScreenshotFile file = screenshotFile("avatar.jpg", jpegBytes());
+        ByteArrayOutputStream image = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB), "jpeg", image);
+        TrailsScreenshotFile file = new TrailsScreenshotFileBuilder(5L * 1024 * 1024, 1920, 1920).build("avatar.jpg",
+                image.toByteArray());
         when(repository.findById(userId)).thenReturn(Optional.of(entity));
         when(repository.save(entity)).thenReturn(entity);
 
@@ -96,6 +109,7 @@ class UserProfileServiceImplTest extends TrailsTest {
     }
 
     @Test
+    @DisplayName("Delete Profile Picture should Clear Picture Fields")
     void deleteProfilePicture_shouldClearPictureFields() {
         UUID userId = UUID.randomUUID();
         UserProfileEntity entity = new UserProfileEntity().setUserId(userId)
@@ -111,6 +125,7 @@ class UserProfileServiceImplTest extends TrailsTest {
     }
 
     @Test
+    @DisplayName("Delete User Data should Delete Existing Profile")
     void deleteUserData_shouldDeleteExistingProfile() {
         UUID userId = UUID.randomUUID();
         UserProfileEntity entity = new UserProfileEntity().setUserId(userId);
@@ -122,6 +137,7 @@ class UserProfileServiceImplTest extends TrailsTest {
     }
 
     @Test
+    @DisplayName("Delete User Data should Ignore Missing Profile")
     void deleteUserData_shouldIgnoreMissingProfile() {
         UUID userId = UUID.randomUUID();
         when(repository.findById(userId)).thenReturn(Optional.empty());
@@ -132,6 +148,7 @@ class UserProfileServiceImplTest extends TrailsTest {
     }
 
     @Test
+    @DisplayName("List Users should Return Paged Profiles")
     void listUsers_shouldReturnPagedProfiles() {
         UUID userId = UUID.randomUUID();
         UserProfileEntity entity = new UserProfileEntity().setUserId(userId)

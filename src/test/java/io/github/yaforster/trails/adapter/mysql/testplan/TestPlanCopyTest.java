@@ -2,6 +2,7 @@ package io.github.yaforster.trails.adapter.mysql.testplan;
 
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.TestPlanEntity;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,6 +14,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class TestPlanCopyTest {
 
     @Test
+    @DisplayName("Should Assign Owning Plan ID when Resolving Copied Actions")
     void shouldAssignOwningPlanId_whenResolvingCopiedActions() {
         ActionEntity action = new ActionEntity().setId(200L)
                                                 .setNextActions(List.of());
@@ -27,6 +29,7 @@ class TestPlanCopyTest {
     }
 
     @Test
+    @DisplayName("Should Preserve Link Order And Cycles when Resolving Copied Actions")
     void shouldPreserveLinkOrderAndCycles_whenResolvingCopiedActions() {
         ActionEntity first = new ActionEntity().setId(200L)
                                                .setNextActions(List.of(101L, 100L, 101L));
@@ -44,6 +47,7 @@ class TestPlanCopyTest {
     }
 
     @Test
+    @DisplayName("Should Reject Resolution when Plan Has Not Been Persisted")
     void shouldRejectResolution_whenPlanHasNotBeenPersisted() {
         TestPlanEntity entity = new TestPlanEntity().setTestSteps(List.of());
         TestPlanCopy copy = new TestPlanCopy(entity, Map.of());
@@ -54,6 +58,7 @@ class TestPlanCopyTest {
     }
 
     @Test
+    @DisplayName("Should Reject Resolution when Copied Action Has No Generated ID")
     void shouldRejectResolution_whenCopiedActionHasNoGeneratedId() {
         ActionEntity action = new ActionEntity().setNextActions(List.of());
         TestPlanEntity entity = new TestPlanEntity().setId(300L)
@@ -67,6 +72,7 @@ class TestPlanCopyTest {
     }
 
     @Test
+    @DisplayName("Should Reject Resolution when Next Action Has No Copy")
     void shouldRejectResolution_whenNextActionHasNoCopy() {
         ActionEntity action = new ActionEntity().setId(200L)
                                                 .setNextActions(List.of(999L));

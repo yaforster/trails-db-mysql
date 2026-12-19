@@ -6,6 +6,7 @@ import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.Download
 import io.github.yaforster.trails.adapter.mysql.testplan.mapper.PositionEntityMapper;
 import io.github.yaforster.trails.core.test.Position;
 import io.github.yaforster.trails.core.test.action.document.CheckDownloadedDocumentTextAction;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -23,6 +24,7 @@ class DownloadedExtractedDocumentContentCheckDetailsMapperTest {
             positionMapper);
 
     @Test
+    @DisplayName("To Entity Maps Fields")
     void toEntity_MapsFields() {
         CheckDownloadedDocumentTextAction action = CheckDownloadedDocumentTextAction.builder()
                                                                                     .fileName("report.pdf")
@@ -38,7 +40,8 @@ class DownloadedExtractedDocumentContentCheckDetailsMapperTest {
     }
 
     @Test
-    void fromEntity_MapsFields() {
+    @DisplayName("From Entity Maps Fields (action id)")
+    void fromEntity_MapsFields_ActionID() {
         PositionEntity positionEntity = new PositionEntity(1L, BigDecimal.ONE, BigDecimal.TEN);
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity actionEntity = new ActionEntity();
@@ -51,13 +54,114 @@ class DownloadedExtractedDocumentContentCheckDetailsMapperTest {
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
 
         CheckDownloadedDocumentTextAction action = mapper.fromEntity(actionEntity, details);
-
         assertEquals(10L, action.getActionID());
+    }
+
+    @Test
+    @DisplayName("From Entity Maps Fields (label)")
+    void fromEntity_MapsFields_Label() {
+        PositionEntity positionEntity = new PositionEntity(1L, BigDecimal.ONE, BigDecimal.TEN);
+        Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
+        ActionEntity actionEntity = new ActionEntity();
+        actionEntity.setId(10L);
+        actionEntity.setLabel("document check");
+        actionEntity.setNextActions(List.of(11L));
+        actionEntity.setPosition(positionEntity);
+        DownloadedDocumentTextCheckDetailsEntity details = new DownloadedDocumentTextCheckDetailsEntity("report.pdf",
+                "approved", null);
+        when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
+
+        CheckDownloadedDocumentTextAction action = mapper.fromEntity(actionEntity, details);
         assertEquals("document check", action.getLabel());
+    }
+
+    @Test
+    @DisplayName("From Entity Maps Fields (next actions)")
+    void fromEntity_MapsFields_NextActions() {
+        PositionEntity positionEntity = new PositionEntity(1L, BigDecimal.ONE, BigDecimal.TEN);
+        Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
+        ActionEntity actionEntity = new ActionEntity();
+        actionEntity.setId(10L);
+        actionEntity.setLabel("document check");
+        actionEntity.setNextActions(List.of(11L));
+        actionEntity.setPosition(positionEntity);
+        DownloadedDocumentTextCheckDetailsEntity details = new DownloadedDocumentTextCheckDetailsEntity("report.pdf",
+                "approved", null);
+        when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
+
+        CheckDownloadedDocumentTextAction action = mapper.fromEntity(actionEntity, details);
         assertEquals(List.of(11L), action.getNextActions());
+    }
+
+    @Test
+    @DisplayName("From Entity Maps Fields (file name)")
+    void fromEntity_MapsFields_FileName() {
+        PositionEntity positionEntity = new PositionEntity(1L, BigDecimal.ONE, BigDecimal.TEN);
+        Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
+        ActionEntity actionEntity = new ActionEntity();
+        actionEntity.setId(10L);
+        actionEntity.setLabel("document check");
+        actionEntity.setNextActions(List.of(11L));
+        actionEntity.setPosition(positionEntity);
+        DownloadedDocumentTextCheckDetailsEntity details = new DownloadedDocumentTextCheckDetailsEntity("report.pdf",
+                "approved", null);
+        when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
+
+        CheckDownloadedDocumentTextAction action = mapper.fromEntity(actionEntity, details);
         assertEquals("report.pdf", action.getFileName());
+    }
+
+    @Test
+    @DisplayName("From Entity Maps Fields (expected text)")
+    void fromEntity_MapsFields_ExpectedText() {
+        PositionEntity positionEntity = new PositionEntity(1L, BigDecimal.ONE, BigDecimal.TEN);
+        Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
+        ActionEntity actionEntity = new ActionEntity();
+        actionEntity.setId(10L);
+        actionEntity.setLabel("document check");
+        actionEntity.setNextActions(List.of(11L));
+        actionEntity.setPosition(positionEntity);
+        DownloadedDocumentTextCheckDetailsEntity details = new DownloadedDocumentTextCheckDetailsEntity("report.pdf",
+                "approved", null);
+        when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
+
+        CheckDownloadedDocumentTextAction action = mapper.fromEntity(actionEntity, details);
         assertEquals("approved", action.getExpectedText());
+    }
+
+    @Test
+    @DisplayName("From Entity Maps Fields (case sensitive)")
+    void fromEntity_MapsFields_CaseSensitive() {
+        PositionEntity positionEntity = new PositionEntity(1L, BigDecimal.ONE, BigDecimal.TEN);
+        Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
+        ActionEntity actionEntity = new ActionEntity();
+        actionEntity.setId(10L);
+        actionEntity.setLabel("document check");
+        actionEntity.setNextActions(List.of(11L));
+        actionEntity.setPosition(positionEntity);
+        DownloadedDocumentTextCheckDetailsEntity details = new DownloadedDocumentTextCheckDetailsEntity("report.pdf",
+                "approved", null);
+        when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
+
+        CheckDownloadedDocumentTextAction action = mapper.fromEntity(actionEntity, details);
         assertFalse(action.isCaseSensitive());
+    }
+
+    @Test
+    @DisplayName("From Entity Maps Fields (position)")
+    void fromEntity_MapsFields_Position() {
+        PositionEntity positionEntity = new PositionEntity(1L, BigDecimal.ONE, BigDecimal.TEN);
+        Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
+        ActionEntity actionEntity = new ActionEntity();
+        actionEntity.setId(10L);
+        actionEntity.setLabel("document check");
+        actionEntity.setNextActions(List.of(11L));
+        actionEntity.setPosition(positionEntity);
+        DownloadedDocumentTextCheckDetailsEntity details = new DownloadedDocumentTextCheckDetailsEntity("report.pdf",
+                "approved", null);
+        when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
+
+        CheckDownloadedDocumentTextAction action = mapper.fromEntity(actionEntity, details);
         assertEquals(position, action.getPosition());
     }
 

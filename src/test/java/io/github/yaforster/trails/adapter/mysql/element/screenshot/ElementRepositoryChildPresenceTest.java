@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.mysql.element.screenshot;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -23,6 +24,7 @@ class ElementRepositoryChildPresenceTest {
     private ElementRepository elementRepository;
 
     @Test
+    @DisplayName("Should Exclude Retired And Other Application Elements")
     void shouldExcludeRetiredAndOtherApplicationElements() {
         elementRepository.save(new ElementEntity().setApplicationId(1L)
                                                   .setStageId(10L)

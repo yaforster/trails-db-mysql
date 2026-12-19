@@ -7,6 +7,7 @@ import io.github.yaforster.trails.app.services.DownloadedFilePersistence;
 import io.github.yaforster.trails.core.persisted.PersistedArtifact;
 import io.github.yaforster.trails.core.persisted.PersistedArtifactFile;
 import io.github.yaforster.trails.core.test.FileData;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.data.domain.PageImpl;
@@ -28,6 +29,7 @@ class DownloadedFileDatabaseServiceImplTest {
             downloadedFileEntityMapper);
 
     @Test
+    @DisplayName("List Artifacts Should Map Page")
     void listArtifacts_ShouldMapPage() {
         DownloadedFileEntity file = new DownloadedFileEntity().setId(1L);
         PersistedArtifact mapped = Mockito.mock(PersistedArtifact.class);
@@ -45,6 +47,7 @@ class DownloadedFileDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Find Artifact In Path Should Map Optional")
     void findArtifactInPath_ShouldMapOptional() {
         DownloadedFileEntity file = new DownloadedFileEntity().setId(2L);
         PersistedArtifactFile mapped = Mockito.mock(PersistedArtifactFile.class);
@@ -59,6 +62,7 @@ class DownloadedFileDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Store should Persist Downloaded File In Path")
     void store_shouldPersistDownloadedFileInPath() {
         FileData file = new FileData(new byte[]{1, 2, 3}, "report.txt");
 

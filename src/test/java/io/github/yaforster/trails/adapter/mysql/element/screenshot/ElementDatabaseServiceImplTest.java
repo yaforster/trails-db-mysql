@@ -14,6 +14,7 @@ import io.github.yaforster.trails.core.deletion.DeletionSuccess;
 import io.github.yaforster.trails.core.persisted.PersistedElement;
 import io.github.yaforster.trails.core.test.action.element.Locator;
 import io.github.yaforster.trails.core.test.action.element.LocatorType;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.data.domain.PageImpl;
@@ -41,6 +42,7 @@ class ElementDatabaseServiceImplTest {
             elementEntityMapper);
 
     @Test
+    @DisplayName("Store Element Should Delegate To Mapper And Repository")
     void storeElement_ShouldDelegateToMapperAndRepository() {
         ElementDefinition definition = new ElementDefinition(ElementType.TEXT, "label", "#id", LocatorType.CSS);
         ElementEntity entity = new ElementEntity();
@@ -56,6 +58,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Get Elements Should Map Page")
     void getElements_ShouldMapPage() {
         ElementEntity entity = new ElementEntity().setId(1L);
         PersistedElement persisted = Mockito.mock(PersistedElement.class);
@@ -73,6 +76,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Get Element Should Map Optional When Found")
     void getElement_ShouldMapOptional_WhenFound() {
         ElementEntity entity = new ElementEntity().setId(10L);
         PersistedElement persisted = Mockito.mock(PersistedElement.class);
@@ -87,6 +91,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Get Element Should Return Empty When Not Found")
     void getElement_ShouldReturnEmpty_WhenNotFound() {
         when(repository.findByIdAndApplicationIdAndStageId(10L, 1L, 2L)).thenReturn(Optional.empty());
 
@@ -97,6 +102,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Delete Element Should Return Not Found When Entity Missing")
     void deleteElement_ShouldReturnNotFound_WhenEntityMissing() {
         when(repository.findByIdAndApplicationIdAndStageId(10L, 1L, 2L)).thenReturn(Optional.empty());
 
@@ -106,6 +112,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Delete Element Should Return Success When Retire Works")
     void deleteElement_ShouldReturnSuccess_WhenRetireWorks() {
         ElementEntity entity = new ElementEntity().setId(10L);
         when(repository.findByIdAndApplicationIdAndStageId(10L, 1L, 2L)).thenReturn(Optional.of(entity));
@@ -119,6 +126,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Delete Element Should Return Failure When Retire Throws")
     void deleteElement_ShouldReturnFailure_WhenRetireThrows() {
         ElementEntity entity = new ElementEntity().setId(10L);
         when(repository.findByIdAndApplicationIdAndStageId(10L, 1L, 2L)).thenReturn(Optional.of(entity));
@@ -131,6 +139,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Promote Element Should Copy Active Element And Screenshot To Target Stage")
     void promoteElement_ShouldCopyActiveElementAndScreenshotToTargetStage() {
         ElementEntity source = new ElementEntity().setId(10L)
                                                   .setApplicationId(1L)
@@ -179,6 +188,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Promote Element Should Return Empty When Source Element Is Missing Or Retired")
     void promoteElement_ShouldReturnEmpty_WhenSourceElementIsMissingOrRetired() {
         when(repository.findByIdAndApplicationIdAndStageIdAndRetiredFalse(10L, 1L, 2L)).thenReturn(Optional.empty());
 
@@ -189,6 +199,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Has Elements Should Delegate To Repository")
     void hasElements_ShouldDelegateToRepository() {
         when(repository.existsByApplicationIdAndStageIdAndRetiredFalse(1L, 2L)).thenReturn(true);
 
@@ -196,6 +207,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Find Stage IDs With Elements Should Delegate To Repository")
     void findStageIdsWithElements_ShouldDelegateToRepository() {
         when(repository.findStageIdsWithActiveElements(1L, List.of(2L, 3L))).thenReturn(Set.of(2L));
 
@@ -207,6 +219,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Find Stage IDs With Elements Should Not Query Repository When Input Is Empty")
     void findStageIdsWithElements_ShouldNotQueryRepository_WhenInputIsEmpty() {
         Set<Long> result = service.findStageIdsWithElements(new ElementDatabaseService.CandidateStages(1L, List.of()));
 
@@ -215,6 +228,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Get Element ID By Locator With Stage Should Return ID When Found")
     void getElementIDByLocatorWithStage_ShouldReturnId_WhenFound() {
         when(repository.findByApplicationIdAndStageIdAndLocatorAndRetiredFalse(1L, 2L, "#existing")).thenReturn(
                 Optional.of(new ElementEntity().setId(124L)));
@@ -225,6 +239,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Get Element ID By Locator With Stage Should Throw When Element Missing")
     void getElementIDByLocatorWithStage_ShouldThrow_WhenElementMissing() {
         when(repository.findByApplicationIdAndStageIdAndLocatorAndRetiredFalse(1L, 2L, "#missing")).thenReturn(
                 Optional.empty());
@@ -234,6 +249,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Get Element Locator Should Throw When Element Missing")
     void getElementLocator_ShouldThrow_WhenElementMissing() {
         when(repository.findById(99L)).thenReturn(Optional.empty());
 
@@ -241,6 +257,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Get Element Locator Should Return Locator When Element Exists")
     void getElementLocator_ShouldReturnLocator_WhenElementExists() {
         ElementEntity entity = new ElementEntity().setLocatorType(LocatorType.XPATH)
                                                   .setLocator("//div");
@@ -253,6 +270,7 @@ class ElementDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Find Promotion Target Element ID Should Return Matching Active Target Element")
     void findPromotionTargetElementId_ShouldReturnMatchingActiveTargetElement() {
         ElementEntity sourceElement = new ElementEntity().setId(30L)
                                                          .setLocator("#login")

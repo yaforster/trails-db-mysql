@@ -4,6 +4,7 @@ import io.github.yaforster.trails.app.services.ActionResultScreenshotQueryServic
 import io.github.yaforster.trails.app.services.TestPathResultQueryService;
 import io.github.yaforster.trails.core.persisted.PersistedActionResult;
 import io.github.yaforster.trails.core.persisted.PersistedArtifactFile;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -28,6 +29,7 @@ class ActionResultDatabaseServiceImplTest {
             testPathResultQueryService, resultRepository, persistedActionResultMapper, resultScreenshotRepository);
 
     @Test
+    @DisplayName("List Action Result Chain should Return Mapped Items In Order")
     void listActionResultChain_shouldReturnMappedItemsInOrder() {
         ResultEntity first = Mockito.mock(ResultEntity.class);
         ResultEntity second = Mockito.mock(ResultEntity.class);
@@ -47,6 +49,7 @@ class ActionResultDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Find In Path should Return Scoped Screenshot With Fallback Content Type")
     void findInPath_shouldReturnScopedScreenshotWithFallbackContentType() {
         ResultEntity resultEntity = Mockito.mock(ResultEntity.class);
         when(resultEntity.getId()).thenReturn(22L);

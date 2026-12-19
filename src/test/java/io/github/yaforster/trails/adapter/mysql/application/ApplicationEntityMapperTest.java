@@ -2,6 +2,7 @@ package io.github.yaforster.trails.adapter.mysql.application;
 
 import io.github.yaforster.trails.core.definition.ApplicationDefinition;
 import io.github.yaforster.trails.core.persisted.PersistedApplication;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -12,6 +13,7 @@ class ApplicationEntityMapperTest {
     private final ApplicationEntityMapper mapper = new ApplicationEntityMapper();
 
     @Test
+    @DisplayName("To Entity Should Map Application Definition")
     void toEntity_ShouldMapApplicationDefinition() {
         ApplicationDefinition definition = new ApplicationDefinition("my-app");
 
@@ -22,6 +24,7 @@ class ApplicationEntityMapperTest {
     }
 
     @Test
+    @DisplayName("To Persisted Should Map Application Entity")
     void toPersisted_ShouldMapApplicationEntity() {
         var entity = mapper.toEntity(new ApplicationDefinition("my-app"));
         entity.setId(55L);

@@ -8,6 +8,7 @@ import io.github.yaforster.trails.adapter.mysql.testplan.repo.ActionRepository;
 import io.github.yaforster.trails.adapter.mysql.testplan.repo.TestPlanRepository;
 import io.github.yaforster.trails.app.services.ActionQueryService;
 import io.github.yaforster.trails.core.persisted.PersistedAction;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.data.domain.PageImpl;
@@ -30,6 +31,7 @@ class ActionDatabaseServiceImplTest {
             actionRepository, persistedActionMapper);
 
     @Test
+    @DisplayName("List Actions Should Return Empty When Test Plan Does Not Exist")
     void listActions_ShouldReturnEmpty_WhenTestPlanDoesNotExist() {
         when(testPlanRepository.findByApplicationIdAndStageIdAndIdAndRetiredFalse(1L, 2L, 3L)).thenReturn(
                 Optional.empty());
@@ -42,6 +44,7 @@ class ActionDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("List Actions Should Map Page When Test Plan Exists")
     void listActions_ShouldMapPage_WhenTestPlanExists() {
         ActionEntity entity = new ActionEntity().setId(11L);
         PersistedAction persisted = new PersistedAction(11L, 22L, 33L, null);

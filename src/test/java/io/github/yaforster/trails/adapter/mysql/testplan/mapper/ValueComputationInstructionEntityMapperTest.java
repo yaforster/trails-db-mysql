@@ -14,6 +14,7 @@ import io.github.yaforster.trails.core.test.action.element.*;
 import io.github.yaforster.trails.core.test.action.browser.storage.*;
 import io.github.yaforster.trails.core.test.action.value.*;
 import io.github.yaforster.trails.core.test.action.browser.viewport.*;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,6 +24,7 @@ class ValueComputationInstructionEntityMapperTest {
     private final ValueComputationInstructionEntityMapper mapper = new ValueComputationInstructionEntityMapper();
 
     @Test
+    @DisplayName("To Entity Fixed Value Instruction Maps To Fixed Value Entity")
     void toEntity_FixedValueInstruction_MapsToFixedValueEntity() {
         FixedValueInstruction instruction = new FixedValueInstruction("fixed");
 
@@ -33,6 +35,7 @@ class ValueComputationInstructionEntityMapperTest {
     }
 
     @Test
+    @DisplayName("To Entity Relative Date Instruction Maps To Relative Date Instruction Entity")
     void toEntity_RelativeDateInstruction_MapsToRelativeDateInstructionEntity() {
         RelativeDateInstruction instruction = new RelativeDateInstruction(3, "yyyy-MM-dd");
 
@@ -45,20 +48,62 @@ class ValueComputationInstructionEntityMapperTest {
     }
 
     @Test
-    void toEntity_RandomValueInstruction_MapsToRandomValueInstructionEntity() {
+    @DisplayName("To Entity Random Value Instruction Maps To Random Value Instruction Entity — Instance Of")
+    void toEntity_RandomValueInstruction_MapsToRandomValueInstructionEntity_InstanceOf() {
         RandomValueInstruction instruction = new RandomValueInstruction("pre-", "-suf", "abc", 5);
 
         ValueComputationInstructionEntity entity = mapper.toEntity(instruction);
 
         assertInstanceOf(RandomValueInstructionEntity.class, entity);
         RandomValueInstructionEntity mapped = (RandomValueInstructionEntity) entity;
+    }
+
+    @Test
+    @DisplayName("To Entity Random Value Instruction Maps To Random Value Instruction Entity — Prefix")
+    void toEntity_RandomValueInstruction_MapsToRandomValueInstructionEntity_Prefix() {
+        RandomValueInstruction instruction = new RandomValueInstruction("pre-", "-suf", "abc", 5);
+
+        ValueComputationInstructionEntity entity = mapper.toEntity(instruction);
+
+        RandomValueInstructionEntity mapped = (RandomValueInstructionEntity) entity;
         assertEquals("pre-", mapped.getPrefix());
+    }
+
+    @Test
+    @DisplayName("To Entity Random Value Instruction Maps To Random Value Instruction Entity — Suffix")
+    void toEntity_RandomValueInstruction_MapsToRandomValueInstructionEntity_Suffix() {
+        RandomValueInstruction instruction = new RandomValueInstruction("pre-", "-suf", "abc", 5);
+
+        ValueComputationInstructionEntity entity = mapper.toEntity(instruction);
+
+        RandomValueInstructionEntity mapped = (RandomValueInstructionEntity) entity;
         assertEquals("-suf", mapped.getSuffix());
+    }
+
+    @Test
+    @DisplayName("To Entity Random Value Instruction Maps To Random Value Instruction Entity — Char Pool")
+    void toEntity_RandomValueInstruction_MapsToRandomValueInstructionEntity_CharPool() {
+        RandomValueInstruction instruction = new RandomValueInstruction("pre-", "-suf", "abc", 5);
+
+        ValueComputationInstructionEntity entity = mapper.toEntity(instruction);
+
+        RandomValueInstructionEntity mapped = (RandomValueInstructionEntity) entity;
         assertEquals("abc", mapped.getCharPool());
+    }
+
+    @Test
+    @DisplayName("To Entity Random Value Instruction Maps To Random Value Instruction Entity — Random String Length")
+    void toEntity_RandomValueInstruction_MapsToRandomValueInstructionEntity_RandomStringLength() {
+        RandomValueInstruction instruction = new RandomValueInstruction("pre-", "-suf", "abc", 5);
+
+        ValueComputationInstructionEntity entity = mapper.toEntity(instruction);
+
+        RandomValueInstructionEntity mapped = (RandomValueInstructionEntity) entity;
         assertEquals(5, mapped.getRandomStringLength());
     }
 
     @Test
+    @DisplayName("To Entity Env Instruction Maps To Env Instruction Entity")
     void toEntity_EnvInstruction_MapsToEnvInstructionEntity() {
         EnvInstruction instruction = new EnvInstruction("TOKEN", "fallback");
 
@@ -71,6 +116,7 @@ class ValueComputationInstructionEntityMapperTest {
     }
 
     @Test
+    @DisplayName("To Entity Time Stamp Instruction Maps To Time Stamp Instruction Entity")
     void toEntity_TimeStampInstruction_MapsToTimeStampInstructionEntity() {
         TimeStampInstruction instruction = new TimeStampInstruction("HH:mm:ss");
 
@@ -81,6 +127,7 @@ class ValueComputationInstructionEntityMapperTest {
     }
 
     @Test
+    @DisplayName("To Entity Test Data Value Instruction Maps To Test Data Value Instruction Entity")
     void toEntity_TestDataValueInstruction_MapsToTestDataValueInstructionEntity() {
         TestDataValueInstruction instruction = new TestDataValueInstruction(12L, "email");
 
@@ -93,6 +140,7 @@ class ValueComputationInstructionEntityMapperTest {
     }
 
     @Test
+    @DisplayName("From Entity Fixed Value Entity Maps To Fixed Value Instruction")
     void fromEntity_FixedValueEntity_MapsToFixedValueInstruction() {
         FixedValueEntity entity = new FixedValueEntity("fixed");
 
@@ -103,6 +151,7 @@ class ValueComputationInstructionEntityMapperTest {
     }
 
     @Test
+    @DisplayName("From Entity Relative Date Instruction Entity Maps To Relative Date Instruction")
     void fromEntity_RelativeDateInstructionEntity_MapsToRelativeDateInstruction() {
         RelativeDateInstructionEntity entity = new RelativeDateInstructionEntity(10, "dd.MM.yyyy");
 
@@ -115,20 +164,62 @@ class ValueComputationInstructionEntityMapperTest {
     }
 
     @Test
-    void fromEntity_RandomValueInstructionEntity_MapsToRandomValueInstruction() {
+    @DisplayName("From Entity Random Value Instruction Entity Maps To Random Value Instruction — Instance Of")
+    void fromEntity_RandomValueInstructionEntity_MapsToRandomValueInstruction_InstanceOf() {
         RandomValueInstructionEntity entity = new RandomValueInstructionEntity("pre", 7, "xyz", "suf");
 
         ValueComputationInstruction instruction = mapper.fromEntity(entity);
 
         assertInstanceOf(RandomValueInstruction.class, instruction);
         RandomValueInstruction mapped = (RandomValueInstruction) instruction;
+    }
+
+    @Test
+    @DisplayName("From Entity Random Value Instruction Entity Maps To Random Value Instruction — Equals")
+    void fromEntity_RandomValueInstructionEntity_MapsToRandomValueInstruction_Equals() {
+        RandomValueInstructionEntity entity = new RandomValueInstructionEntity("pre", 7, "xyz", "suf");
+
+        ValueComputationInstruction instruction = mapper.fromEntity(entity);
+
+        RandomValueInstruction mapped = (RandomValueInstruction) instruction;
         assertEquals("pre", mapped.prefix());
+    }
+
+    @Test
+    @DisplayName("From Entity Random Value Instruction Entity Maps To Random Value Instruction — Equals3")
+    void fromEntity_RandomValueInstructionEntity_MapsToRandomValueInstruction_Equals3() {
+        RandomValueInstructionEntity entity = new RandomValueInstructionEntity("pre", 7, "xyz", "suf");
+
+        ValueComputationInstruction instruction = mapper.fromEntity(entity);
+
+        RandomValueInstruction mapped = (RandomValueInstruction) instruction;
         assertEquals("suf", mapped.suffix());
+    }
+
+    @Test
+    @DisplayName("From Entity Random Value Instruction Entity Maps To Random Value Instruction — Equals4")
+    void fromEntity_RandomValueInstructionEntity_MapsToRandomValueInstruction_Equals4() {
+        RandomValueInstructionEntity entity = new RandomValueInstructionEntity("pre", 7, "xyz", "suf");
+
+        ValueComputationInstruction instruction = mapper.fromEntity(entity);
+
+        RandomValueInstruction mapped = (RandomValueInstruction) instruction;
         assertEquals("xyz", mapped.charPool());
+    }
+
+    @Test
+    @DisplayName("From Entity Random Value Instruction Entity Maps To Random Value Instruction — Equals5")
+    void fromEntity_RandomValueInstructionEntity_MapsToRandomValueInstruction_Equals5() {
+        RandomValueInstructionEntity entity = new RandomValueInstructionEntity("pre", 7, "xyz", "suf");
+
+        ValueComputationInstruction instruction = mapper.fromEntity(entity);
+
+        RandomValueInstruction mapped = (RandomValueInstruction) instruction;
         assertEquals(7, mapped.randomStringLength());
     }
 
     @Test
+    @DisplayName("From Entity Env Instruction Entity Maps To Env Instruction")
     void fromEntity_EnvInstructionEntity_MapsToEnvInstruction() {
         EnvInstructionEntity entity = new EnvInstructionEntity("ENV_NAME", "default");
 
@@ -141,6 +232,7 @@ class ValueComputationInstructionEntityMapperTest {
     }
 
     @Test
+    @DisplayName("From Entity Time Stamp Instruction Entity Maps To Time Stamp Instruction")
     void fromEntity_TimeStampInstructionEntity_MapsToTimeStampInstruction() {
         TimeStampInstructionEntity entity = new TimeStampInstructionEntity("yyyy/MM/dd HH:mm");
 
@@ -151,6 +243,7 @@ class ValueComputationInstructionEntityMapperTest {
     }
 
     @Test
+    @DisplayName("From Entity Test Data Value Instruction Entity Maps To Test Data Value Instruction")
     void fromEntity_TestDataValueInstructionEntity_MapsToTestDataValueInstruction() {
         TestDataValueInstructionEntity entity = new TestDataValueInstructionEntity(15L, "email");
 
@@ -163,6 +256,7 @@ class ValueComputationInstructionEntityMapperTest {
     }
 
     @Test
+    @DisplayName("From Entity Unknown Entity Type Throws Illegal Argument Exception")
     void fromEntity_UnknownEntityType_ThrowsIllegalArgumentException() {
         ValueComputationInstructionEntity unsupportedEntity = new ValueComputationInstructionEntity() {
         };

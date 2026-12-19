@@ -6,6 +6,7 @@ import io.github.yaforster.trails.app.services.TestRunResultDatabaseService;
 import io.github.yaforster.trails.app.services.TestSetResultQueryService;
 import io.github.yaforster.trails.core.persisted.PersistedTestSetResult;
 import io.github.yaforster.trails.core.persisted.PersistedTestRunResult;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.data.domain.PageImpl;
@@ -29,6 +30,7 @@ class TestSetResultDatabaseServiceImplTest {
             testRunResultDatabaseService, testSetResultRepository, mapper);
 
     @Test
+    @DisplayName("List Browser Results Should Return Empty When Test Run Missing")
     void listBrowserResults_ShouldReturnEmpty_WhenTestRunMissing() {
         when(testRunResultDatabaseService.getTestRunResult(
                 new TestRunResultDatabaseService.TestRunResultDetails(1L, 2L, 3L))).thenReturn(Optional.empty());
@@ -41,6 +43,7 @@ class TestSetResultDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("List Browser Results Should Map Page When Test Run Exists")
     void listBrowserResults_ShouldMapPage_WhenTestRunExists() {
         TestSetResultEntity entity = new TestSetResultEntity().setId(1L);
         PersistedTestSetResult persisted = Mockito.mock(PersistedTestSetResult.class);
@@ -61,6 +64,7 @@ class TestSetResultDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Get Test Set Result Should Map Using Loaded Test Run Context")
     void getTestSetResult_ShouldMapUsingLoadedTestRunContext() {
         TestSetResultEntity testSetResult = new TestSetResultEntity().setId(1L)
                                                                      .setTestRunId(99L);

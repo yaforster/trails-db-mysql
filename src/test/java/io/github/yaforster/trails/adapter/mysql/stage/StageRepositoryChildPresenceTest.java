@@ -1,5 +1,6 @@
 package io.github.yaforster.trails.adapter.mysql.stage;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -26,19 +27,16 @@ class StageRepositoryChildPresenceTest {
     private JdbcTemplate jdbcTemplate;
 
     @Test
+    @DisplayName("Should Exclude Retired And Unrequested Applications")
     void shouldExcludeRetiredAndUnrequestedApplications() {
-        storeStage(1L, 1L, false);
-        storeStage(2L, 2L, true);
-        storeStage(3L, 3L, false);
+        String insertStage = "insert into stage_entity (id, application_id, label, url, retired) values (?, ?, ?, ?, ?)";
+        jdbcTemplate.update(insertStage, 1L, 1L, "stage", "https://example.org", false);
+        jdbcTemplate.update(insertStage, 2L, 2L, "stage", "https://example.org", true);
+        jdbcTemplate.update(insertStage, 3L, 3L, "stage", "https://example.org", false);
 
         Set<Long> applicationIds = stageRepository.findApplicationIdsWithActiveStages(List.of(1L, 2L));
 
         assertThat(applicationIds).containsExactly(1L);
-    }
-
-    private void storeStage(Long id, Long applicationId, boolean retired) {
-        jdbcTemplate.update("insert into stage_entity (id, application_id, label, url, retired) values (?, ?, ?, ?, ?)",
-                id, applicationId, "stage", "https://example.org", retired);
     }
 
 }

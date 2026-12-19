@@ -4,6 +4,7 @@ import jakarta.persistence.EntityManager;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,12 +28,20 @@ class ScreenshotInventoryTest {
     private EntityManager entities;
 
     @Test
+    @DisplayName("Should Return Only Screenshot IDs In Requested Path without Loading Entities")
     void shouldReturnOnlyScreenshotIdsInRequestedPath_withoutLoadingEntities() {
-        storeResult(101L, 7L);
-        storeResult(102L, 8L);
-        storeResult(103L, 7L);
-        screenshots.save(screenshot(101L));
-        screenshots.save(screenshot(102L));
+        String insertResult = "insert into result_entity (id, dtype, success, test_path_result_id) values (?, '2', true, ?)";
+        database.update(insertResult, 101L, 7L);
+        database.update(insertResult, 102L, 8L);
+        database.update(insertResult, 103L, 7L);
+        screenshots.save(new ResultScreenshotEntity().setResultId(101L)
+                                                     .setFileName("result.png")
+                                                     .setContentType("image/png")
+                                                     .setContent(new byte[]{1, 2, 3}));
+        screenshots.save(new ResultScreenshotEntity().setResultId(102L)
+                                                     .setFileName("result.png")
+                                                     .setContentType("image/png")
+                                                     .setContent(new byte[]{1, 2, 3}));
         entities.flush();
         entities.clear();
         Statistics statistics = entities.getEntityManagerFactory()
@@ -44,16 +53,4 @@ class ScreenshotInventoryTest {
         assertThat(statistics.getEntityLoadCount()).isZero();
     }
 
-    private void storeResult(long resultId, long pathId) {
-        // Seed the query independently of Hibernate's dialect-specific result ID generation.
-        database.update("insert into result_entity (id, dtype, success, test_path_result_id) values (?, '2', true, ?)",
-                resultId, pathId);
-    }
-
-    private ResultScreenshotEntity screenshot(Long resultId) {
-        return new ResultScreenshotEntity().setResultId(resultId)
-                                           .setFileName("result.png")
-                                           .setContentType("image/png")
-                                           .setContent(new byte[]{1, 2, 3});
-    }
 }

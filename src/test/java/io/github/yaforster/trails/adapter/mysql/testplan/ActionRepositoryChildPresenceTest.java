@@ -6,6 +6,7 @@ import io.github.yaforster.trails.adapter.mysql.testplan.entity.TestPlanEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.ExplicitWaitDetailsEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.repo.ActionRepository;
 import io.github.yaforster.trails.adapter.mysql.testplan.repo.TestPlanRepository;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -31,34 +32,40 @@ class ActionRepositoryChildPresenceTest {
     private ActionRepository actionRepository;
 
     @Test
+    @DisplayName("Should Exclude Actions From Other Application And Stage")
     void shouldExcludeActionsFromOtherApplicationAndStage() {
-        TestPlanEntity matchingPlan = testPlanRepository.save(testPlan(1L, 2L));
-        TestPlanEntity otherApplicationPlan = testPlanRepository.save(testPlan(3L, 2L));
-        TestPlanEntity otherStagePlan = testPlanRepository.save(testPlan(1L, 4L));
-        actionRepository.save(actionFor(matchingPlan.getId()));
-        actionRepository.save(actionFor(otherApplicationPlan.getId()));
-        actionRepository.save(actionFor(otherStagePlan.getId()));
+        TestPlanEntity matchingPlan = testPlanRepository.save(new TestPlanEntity().setApplicationId(1L)
+                                                                                  .setStageId(2L)
+                                                                                  .setLabel("matching")
+                                                                                  .setTestSteps(List.of())
+                                                                                  .setGroups(List.of()));
+        TestPlanEntity otherApplicationPlan = testPlanRepository.save(new TestPlanEntity().setApplicationId(3L)
+                                                                                          .setStageId(2L)
+                                                                                          .setLabel("other application")
+                                                                                          .setTestSteps(List.of())
+                                                                                          .setGroups(List.of()));
+        TestPlanEntity otherStagePlan = testPlanRepository.save(new TestPlanEntity().setApplicationId(1L)
+                                                                                    .setStageId(4L)
+                                                                                    .setLabel("other stage")
+                                                                                    .setTestSteps(List.of())
+                                                                                    .setGroups(List.of()));
+        actionRepository.save(new ActionEntity().setTestPlanId(matchingPlan.getId())
+                                                .setLabel("action")
+                                                .setDetails(new ExplicitWaitDetailsEntity(1L))
+                                                .setPosition(new PositionEntity()));
+        actionRepository.save(new ActionEntity().setTestPlanId(otherApplicationPlan.getId())
+                                                .setLabel("action")
+                                                .setDetails(new ExplicitWaitDetailsEntity(1L))
+                                                .setPosition(new PositionEntity()));
+        actionRepository.save(new ActionEntity().setTestPlanId(otherStagePlan.getId())
+                                                .setLabel("action")
+                                                .setDetails(new ExplicitWaitDetailsEntity(1L))
+                                                .setPosition(new PositionEntity()));
 
         Set<Long> testPlanIds = actionRepository.findTestPlanIdsWithActions(1L, 2L,
                 List.of(matchingPlan.getId(), otherApplicationPlan.getId(), otherStagePlan.getId()));
 
         assertThat(testPlanIds).containsExactly(matchingPlan.getId());
-    }
-
-    private TestPlanEntity testPlan(Long applicationId, Long stageId) {
-        return new TestPlanEntity().setApplicationId(applicationId)
-                                   .setStageId(stageId)
-                                   .setLabel("plan")
-                                   .setRetired(false)
-                                   .setTestSteps(List.of())
-                                   .setGroups(List.of());
-    }
-
-    private ActionEntity actionFor(Long testPlanId) {
-        return new ActionEntity().setTestPlanId(testPlanId)
-                                 .setLabel("action")
-                                 .setDetails(new ExplicitWaitDetailsEntity(1L))
-                                 .setPosition(new PositionEntity());
     }
 
 }

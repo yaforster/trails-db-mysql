@@ -6,6 +6,7 @@ import io.github.yaforster.trails.app.services.TestPathResultQueryService;
 import io.github.yaforster.trails.app.services.TestSetResultQueryService;
 import io.github.yaforster.trails.core.persisted.PersistedTestPathResult;
 import io.github.yaforster.trails.core.persisted.PersistedTestSetResult;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.data.domain.PageImpl;
@@ -29,6 +30,7 @@ class TestPathResultDatabaseServiceImplTest {
             testSetResultQueryService, testPathResultRepository, testPathResultEntityMapper);
 
     @Test
+    @DisplayName("List Path Results Should Return Empty When Test Set Result Missing")
     void listPathResults_ShouldReturnEmpty_WhenTestSetResultMissing() {
         when(testSetResultQueryService.getTestSetResult(5L)).thenReturn(Optional.empty());
 
@@ -40,6 +42,7 @@ class TestPathResultDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("List Path Results Should Map Page When Test Set Result Exists")
     void listPathResults_ShouldMapPage_WhenTestSetResultExists() {
         TestPathResultEntity entity = new TestPathResultEntity().setId(1L);
         PersistedTestPathResult mapped = Mockito.mock(PersistedTestPathResult.class);
@@ -59,6 +62,7 @@ class TestPathResultDatabaseServiceImplTest {
     }
 
     @Test
+    @DisplayName("Get Path Result Should Map Optional")
     void getPathResult_ShouldMapOptional() {
         TestPathResultEntity entity = new TestPathResultEntity().setId(2L);
         PersistedTestPathResult mapped = Mockito.mock(PersistedTestPathResult.class);

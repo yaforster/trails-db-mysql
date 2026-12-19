@@ -2,6 +2,7 @@ package io.github.yaforster.trails.adapter.mysql.result.testset;
 
 import io.github.yaforster.trails.app.services.TestSetResultPersistence;
 import io.github.yaforster.trails.core.test.TestSetResult;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -16,6 +17,7 @@ class TestSetResultPersistenceServiceImplTest {
             mapper);
 
     @Test
+    @DisplayName("Store Should Return Stored Test Set ID")
     void store_ShouldReturnStoredTestSetId() {
         TestSetResult result = Mockito.mock(TestSetResult.class);
         TestSetResultEntity entity = new TestSetResultEntity();

@@ -12,6 +12,7 @@ import io.github.yaforster.trails.core.test.TestPathResult;
 import io.github.yaforster.trails.core.test.TestSetResult;
 import java.sql.Timestamp;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -23,6 +24,7 @@ import static org.mockito.Mockito.*;
 class TestRunResultWriterTest {
 
     @Test
+    @DisplayName("Should Restart Execution Order when Writing Another Path")
     void shouldRestartExecutionOrder_whenWritingAnotherPath() {
         TestSetResultPersistence sets = mock(TestSetResultPersistence.class);
         TestPathResultPersistence paths = mock(TestPathResultPersistence.class);
@@ -41,7 +43,9 @@ class TestRunResultWriterTest {
                                 .build();
         TestPathResult firstPath = new TestPathResult(List.of(first, second), List.of());
         TestPathResult secondPath = new TestPathResult(List.of(second), List.of());
-        TestSetResult testSet = testSet(firstPath, secondPath);
+        Timestamp timestamp = Timestamp.valueOf("2026-01-01 00:00:00");
+        TestCaseResult testCase = new TestCaseResult(timestamp, Browser.CHROME, List.of(firstPath, secondPath));
+        TestSetResult testSet = new TestSetResult(testCase, 1, Browser.CHROME, "plan");
         when(sets.store(any())).thenReturn(100L);
         when(paths.store(any())).thenReturn(200L, 300L);
 
@@ -57,6 +61,7 @@ class TestRunResultWriterTest {
     }
 
     @Test
+    @DisplayName("Should Restart Path Labels And Use Stored Set IDs when Writing Another Test Set")
     void shouldRestartPathLabelsAndUseStoredSetIds_whenWritingAnotherTestSet() {
         TestSetResultPersistence sets = mock(TestSetResultPersistence.class);
         TestPathResultPersistence paths = mock(TestPathResultPersistence.class);
@@ -64,8 +69,11 @@ class TestRunResultWriterTest {
         DownloadedFilePersistence downloads = mock(DownloadedFilePersistence.class);
         TestRunResultWriter writer = new TestRunResultWriter(sets, paths, actions, downloads);
         TestPathResult emptyPath = new TestPathResult(List.of(), List.of());
-        TestSetResult firstSet = testSet(emptyPath, emptyPath);
-        TestSetResult secondSet = testSet(emptyPath);
+        Timestamp timestamp = Timestamp.valueOf("2026-01-01 00:00:00");
+        TestCaseResult firstCase = new TestCaseResult(timestamp, Browser.CHROME, List.of(emptyPath, emptyPath));
+        TestCaseResult secondCase = new TestCaseResult(timestamp, Browser.CHROME, List.of(emptyPath));
+        TestSetResult firstSet = new TestSetResult(firstCase, 1, Browser.CHROME, "plan");
+        TestSetResult secondSet = new TestSetResult(secondCase, 1, Browser.CHROME, "plan");
         when(sets.store(any())).thenReturn(100L, 200L);
 
         writer.writeResults(99L, List.of(firstSet, secondSet));
@@ -80,6 +88,7 @@ class TestRunResultWriterTest {
     }
 
     @Test
+    @DisplayName("Should Attach Downloads To Their Stored Path when Writing Multiple Paths")
     void shouldAttachDownloadsToTheirStoredPath_whenWritingMultiplePaths() {
         TestSetResultPersistence sets = mock(TestSetResultPersistence.class);
         TestPathResultPersistence paths = mock(TestPathResultPersistence.class);
@@ -90,7 +99,9 @@ class TestRunResultWriterTest {
         FileData secondFile = new FileData(new byte[]{2}, "second.txt");
         TestPathResult firstPath = new TestPathResult(List.of(), List.of(firstFile));
         TestPathResult secondPath = new TestPathResult(List.of(), List.of(secondFile));
-        TestSetResult testSet = testSet(firstPath, secondPath);
+        Timestamp timestamp = Timestamp.valueOf("2026-01-01 00:00:00");
+        TestCaseResult testCase = new TestCaseResult(timestamp, Browser.CHROME, List.of(firstPath, secondPath));
+        TestSetResult testSet = new TestSetResult(testCase, 1, Browser.CHROME, "plan");
         when(sets.store(any())).thenReturn(100L);
         when(paths.store(any())).thenReturn(200L, 300L);
 
@@ -105,6 +116,7 @@ class TestRunResultWriterTest {
     }
 
     @Test
+    @DisplayName("Should Propagate Persistence Failure when Storing A Path Fails")
     void shouldPropagatePersistenceFailure_whenStoringAPathFails() {
         TestSetResultPersistence sets = mock(TestSetResultPersistence.class);
         TestPathResultPersistence paths = mock(TestPathResultPersistence.class);
@@ -112,17 +124,13 @@ class TestRunResultWriterTest {
         DownloadedFilePersistence downloads = mock(DownloadedFilePersistence.class);
         TestRunResultWriter writer = new TestRunResultWriter(sets, paths, actions, downloads);
         TestPathResult emptyPath = new TestPathResult(List.of(), List.of());
-        TestSetResult testSet = testSet(emptyPath);
+        Timestamp timestamp = Timestamp.valueOf("2026-01-01 00:00:00");
+        TestCaseResult testCase = new TestCaseResult(timestamp, Browser.CHROME, List.of(emptyPath));
+        TestSetResult testSet = new TestSetResult(testCase, 1, Browser.CHROME, "plan");
         IllegalStateException failure = new IllegalStateException("storage unavailable");
         when(paths.store(any())).thenThrow(failure);
 
         assertThatThrownBy(() -> writer.writeResults(99L, List.of(testSet))).isSameAs(failure);
     }
 
-    private TestSetResult testSet(TestPathResult... paths) {
-        Timestamp timestamp = Timestamp.valueOf("2026-01-01 00:00:00");
-        List<TestPathResult> results = List.of(paths);
-        TestCaseResult testCase = new TestCaseResult(timestamp, Browser.CHROME, results);
-        return new TestSetResult(testCase, 1, Browser.CHROME, "plan");
-    }
 }
