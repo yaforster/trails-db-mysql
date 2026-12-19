@@ -671,8 +671,8 @@ class TestPlanPromotionServiceTest {
     }
 
     @Test
-    @DisplayName("Copy To Stage Should Copy Non Element Details Without Element Lookup")
-    void copyToStage_ShouldCopyNonElementDetailsWithoutElementLookup() {
+    @DisplayName("Copy To Stage Should Copy Non Element Details Without Element Lookup — Cookie Name")
+    void copyToStage_ShouldCopyNonElementDetailsWithoutElementLookup_CookieName() {
         ElementDatabaseService elementDatabaseService = mock(ElementDatabaseService.class);
         ValueComputationInstructionCopyService instructionCopyService = new ValueComputationInstructionCopyService(
                 List.of(new EnvInstructionCopyVariant()));
@@ -703,10 +703,150 @@ class TestPlanPromotionServiceTest {
                                                                             .getFirst()
                                                                             .getDetails();
         assertEquals("session", details.getCookieName());
+        EnvInstructionEntity instruction = (EnvInstructionEntity) details.getValueComputation();
+    }
+
+    @Test
+    @DisplayName("Copy To Stage Should Copy Non Element Details Without Element Lookup — Instruction Type")
+    void copyToStage_ShouldCopyNonElementDetailsWithoutElementLookup_InstructionType() {
+        ElementDatabaseService elementDatabaseService = mock(ElementDatabaseService.class);
+        ValueComputationInstructionCopyService instructionCopyService = new ValueComputationInstructionCopyService(
+                List.of(new EnvInstructionCopyVariant()));
+        ActionDetailsCopyService actionDetailsCopyService = new ActionDetailsCopyService(elementDatabaseService,
+                instructionCopyService, List.of(new CookieSearchDetailsCopyVariant()));
+        TestPlanPromotionService service = new TestPlanPromotionService(actionDetailsCopyService);
+
+        ActionEntity action = new ActionEntity().setId(100L)
+                                                .setActionId(100L + 1)
+                                                .setLabel("action-" + 100L)
+                                                .setDetails(new CookieSearchDetailsEntity("session",
+                                                        new EnvInstructionEntity("TOKEN", "dev")))
+                                                .setPosition(new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
+                                                                                 .setYCoordinatePixels(BigDecimal.TEN))
+                                                .setNextActions(List.of());
+        TestPlanEntity source = new TestPlanEntity().setId(9L)
+                                                    .setApplicationId(1L)
+                                                    .setStageId(2L)
+                                                    .setLabel("plan")
+                                                    .setRetired(true)
+                                                    .setTestSteps(List.of(action));
+
+        TestPlanEntity copy = service.copyToStage(source, 3L)
+                                     .orElseThrow()
+                                     .entity();
+
+        CookieSearchDetailsEntity details = (CookieSearchDetailsEntity) copy.getTestSteps()
+                                                                            .getFirst()
+                                                                            .getDetails();
         assertInstanceOf(EnvInstructionEntity.class, details.getValueComputation());
         EnvInstructionEntity instruction = (EnvInstructionEntity) details.getValueComputation();
+    }
+
+    @Test
+    @DisplayName("Copy To Stage Should Copy Non Element Details Without Element Lookup — Variable Name")
+    void copyToStage_ShouldCopyNonElementDetailsWithoutElementLookup_VariableName() {
+        ElementDatabaseService elementDatabaseService = mock(ElementDatabaseService.class);
+        ValueComputationInstructionCopyService instructionCopyService = new ValueComputationInstructionCopyService(
+                List.of(new EnvInstructionCopyVariant()));
+        ActionDetailsCopyService actionDetailsCopyService = new ActionDetailsCopyService(elementDatabaseService,
+                instructionCopyService, List.of(new CookieSearchDetailsCopyVariant()));
+        TestPlanPromotionService service = new TestPlanPromotionService(actionDetailsCopyService);
+
+        ActionEntity action = new ActionEntity().setId(100L)
+                                                .setActionId(100L + 1)
+                                                .setLabel("action-" + 100L)
+                                                .setDetails(new CookieSearchDetailsEntity("session",
+                                                        new EnvInstructionEntity("TOKEN", "dev")))
+                                                .setPosition(new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
+                                                                                 .setYCoordinatePixels(BigDecimal.TEN))
+                                                .setNextActions(List.of());
+        TestPlanEntity source = new TestPlanEntity().setId(9L)
+                                                    .setApplicationId(1L)
+                                                    .setStageId(2L)
+                                                    .setLabel("plan")
+                                                    .setRetired(true)
+                                                    .setTestSteps(List.of(action));
+
+        TestPlanEntity copy = service.copyToStage(source, 3L)
+                                     .orElseThrow()
+                                     .entity();
+
+        CookieSearchDetailsEntity details = (CookieSearchDetailsEntity) copy.getTestSteps()
+                                                                            .getFirst()
+                                                                            .getDetails();
+        EnvInstructionEntity instruction = (EnvInstructionEntity) details.getValueComputation();
         assertEquals("TOKEN", instruction.getVariableName());
+    }
+
+    @Test
+    @DisplayName("Copy To Stage Should Copy Non Element Details Without Element Lookup — Default Value")
+    void copyToStage_ShouldCopyNonElementDetailsWithoutElementLookup_DefaultValue() {
+        ElementDatabaseService elementDatabaseService = mock(ElementDatabaseService.class);
+        ValueComputationInstructionCopyService instructionCopyService = new ValueComputationInstructionCopyService(
+                List.of(new EnvInstructionCopyVariant()));
+        ActionDetailsCopyService actionDetailsCopyService = new ActionDetailsCopyService(elementDatabaseService,
+                instructionCopyService, List.of(new CookieSearchDetailsCopyVariant()));
+        TestPlanPromotionService service = new TestPlanPromotionService(actionDetailsCopyService);
+
+        ActionEntity action = new ActionEntity().setId(100L)
+                                                .setActionId(100L + 1)
+                                                .setLabel("action-" + 100L)
+                                                .setDetails(new CookieSearchDetailsEntity("session",
+                                                        new EnvInstructionEntity("TOKEN", "dev")))
+                                                .setPosition(new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
+                                                                                 .setYCoordinatePixels(BigDecimal.TEN))
+                                                .setNextActions(List.of());
+        TestPlanEntity source = new TestPlanEntity().setId(9L)
+                                                    .setApplicationId(1L)
+                                                    .setStageId(2L)
+                                                    .setLabel("plan")
+                                                    .setRetired(true)
+                                                    .setTestSteps(List.of(action));
+
+        TestPlanEntity copy = service.copyToStage(source, 3L)
+                                     .orElseThrow()
+                                     .entity();
+
+        CookieSearchDetailsEntity details = (CookieSearchDetailsEntity) copy.getTestSteps()
+                                                                            .getFirst()
+                                                                            .getDetails();
+        EnvInstructionEntity instruction = (EnvInstructionEntity) details.getValueComputation();
         assertEquals("dev", instruction.getDefaultValue());
+    }
+
+    @Test
+    @DisplayName("Copy To Stage Should Copy Non Element Details Without Element Lookup — No Element Lookup")
+    void copyToStage_ShouldCopyNonElementDetailsWithoutElementLookup_NoElementLookup() {
+        ElementDatabaseService elementDatabaseService = mock(ElementDatabaseService.class);
+        ValueComputationInstructionCopyService instructionCopyService = new ValueComputationInstructionCopyService(
+                List.of(new EnvInstructionCopyVariant()));
+        ActionDetailsCopyService actionDetailsCopyService = new ActionDetailsCopyService(elementDatabaseService,
+                instructionCopyService, List.of(new CookieSearchDetailsCopyVariant()));
+        TestPlanPromotionService service = new TestPlanPromotionService(actionDetailsCopyService);
+
+        ActionEntity action = new ActionEntity().setId(100L)
+                                                .setActionId(100L + 1)
+                                                .setLabel("action-" + 100L)
+                                                .setDetails(new CookieSearchDetailsEntity("session",
+                                                        new EnvInstructionEntity("TOKEN", "dev")))
+                                                .setPosition(new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
+                                                                                 .setYCoordinatePixels(BigDecimal.TEN))
+                                                .setNextActions(List.of());
+        TestPlanEntity source = new TestPlanEntity().setId(9L)
+                                                    .setApplicationId(1L)
+                                                    .setStageId(2L)
+                                                    .setLabel("plan")
+                                                    .setRetired(true)
+                                                    .setTestSteps(List.of(action));
+
+        TestPlanEntity copy = service.copyToStage(source, 3L)
+                                     .orElseThrow()
+                                     .entity();
+
+        CookieSearchDetailsEntity details = (CookieSearchDetailsEntity) copy.getTestSteps()
+                                                                            .getFirst()
+                                                                            .getDetails();
+        EnvInstructionEntity instruction = (EnvInstructionEntity) details.getValueComputation();
         verifyNoInteractions(elementDatabaseService);
     }
 
@@ -1159,8 +1299,8 @@ class TestPlanPromotionServiceTest {
     }
 
     @Test
-    @DisplayName("Copy To Stage Should Copy Downloaded Document Text Check Details")
-    void copyToStage_ShouldCopyDownloadedDocumentTextCheckDetails() {
+    @DisplayName("Copy To Stage Should Copy Downloaded Document Text Check Details — Details Type")
+    void copyToStage_ShouldCopyDownloadedDocumentTextCheckDetails_DetailsType() {
         ElementDatabaseService elementDatabaseService = mock(ElementDatabaseService.class);
         ValueComputationInstructionCopyService instructionCopyService = new ValueComputationInstructionCopyService(
                 List.of());
@@ -1198,9 +1338,173 @@ class TestPlanPromotionServiceTest {
 
         assertInstanceOf(DownloadedDocumentTextCheckDetailsEntity.class, details);
         DownloadedDocumentTextCheckDetailsEntity documentDetails = (DownloadedDocumentTextCheckDetailsEntity) details;
+    }
+
+    @Test
+    @DisplayName("Copy To Stage Should Copy Downloaded Document Text Check Details — File Name")
+    void copyToStage_ShouldCopyDownloadedDocumentTextCheckDetails_FileName() {
+        ElementDatabaseService elementDatabaseService = mock(ElementDatabaseService.class);
+        ValueComputationInstructionCopyService instructionCopyService = new ValueComputationInstructionCopyService(
+                List.of());
+        ActionDetailsCopyService actionDetailsCopyService = new ActionDetailsCopyService(elementDatabaseService,
+                instructionCopyService, List.of(new DownloadedDocumentTextCheckDetailsCopyVariant()));
+        TestPlanPromotionService service = new TestPlanPromotionService(actionDetailsCopyService);
+
+        TestPlanEntity source = new TestPlanEntity().setId(9L)
+                                                    .setApplicationId(1L)
+                                                    .setStageId(2L)
+                                                    .setLabel("plan")
+                                                    .setRetired(true)
+                                                    .setTestSteps(List.of(new ActionEntity().setId(100L)
+                                                                                            .setActionId(100L + 1)
+                                                                                            .setLabel("action-" + 100L)
+                                                                                            .setDetails(
+                                                                                                    new DownloadedDocumentTextCheckDetailsEntity(
+                                                                                                            "report.pdf",
+                                                                                                            "approved",
+                                                                                                            true))
+                                                                                            .setPosition(
+                                                                                                    new PositionEntity().setXCoordinatePixels(
+                                                                                                            BigDecimal.ONE)
+                                                                                                                        .setYCoordinatePixels(
+                                                                                                                                BigDecimal.TEN))
+                                                                                            .setNextActions(
+                                                                                                    List.of())));
+
+        ActionDetailsEntity details = service.copyToStage(source, 3L)
+                                             .orElseThrow()
+                                             .entity()
+                                             .getTestSteps()
+                                             .getFirst()
+                                             .getDetails();
+
+        DownloadedDocumentTextCheckDetailsEntity documentDetails = (DownloadedDocumentTextCheckDetailsEntity) details;
         assertEquals("report.pdf", documentDetails.getFileName());
+    }
+
+    @Test
+    @DisplayName("Copy To Stage Should Copy Downloaded Document Text Check Details — Expected Text")
+    void copyToStage_ShouldCopyDownloadedDocumentTextCheckDetails_ExpectedText() {
+        ElementDatabaseService elementDatabaseService = mock(ElementDatabaseService.class);
+        ValueComputationInstructionCopyService instructionCopyService = new ValueComputationInstructionCopyService(
+                List.of());
+        ActionDetailsCopyService actionDetailsCopyService = new ActionDetailsCopyService(elementDatabaseService,
+                instructionCopyService, List.of(new DownloadedDocumentTextCheckDetailsCopyVariant()));
+        TestPlanPromotionService service = new TestPlanPromotionService(actionDetailsCopyService);
+
+        TestPlanEntity source = new TestPlanEntity().setId(9L)
+                                                    .setApplicationId(1L)
+                                                    .setStageId(2L)
+                                                    .setLabel("plan")
+                                                    .setRetired(true)
+                                                    .setTestSteps(List.of(new ActionEntity().setId(100L)
+                                                                                            .setActionId(100L + 1)
+                                                                                            .setLabel("action-" + 100L)
+                                                                                            .setDetails(
+                                                                                                    new DownloadedDocumentTextCheckDetailsEntity(
+                                                                                                            "report.pdf",
+                                                                                                            "approved",
+                                                                                                            true))
+                                                                                            .setPosition(
+                                                                                                    new PositionEntity().setXCoordinatePixels(
+                                                                                                            BigDecimal.ONE)
+                                                                                                                        .setYCoordinatePixels(
+                                                                                                                                BigDecimal.TEN))
+                                                                                            .setNextActions(
+                                                                                                    List.of())));
+
+        ActionDetailsEntity details = service.copyToStage(source, 3L)
+                                             .orElseThrow()
+                                             .entity()
+                                             .getTestSteps()
+                                             .getFirst()
+                                             .getDetails();
+
+        DownloadedDocumentTextCheckDetailsEntity documentDetails = (DownloadedDocumentTextCheckDetailsEntity) details;
         assertEquals("approved", documentDetails.getExpectedText());
+    }
+
+    @Test
+    @DisplayName("Copy To Stage Should Copy Downloaded Document Text Check Details — Case Sensitivity")
+    void copyToStage_ShouldCopyDownloadedDocumentTextCheckDetails_CaseSensitivity() {
+        ElementDatabaseService elementDatabaseService = mock(ElementDatabaseService.class);
+        ValueComputationInstructionCopyService instructionCopyService = new ValueComputationInstructionCopyService(
+                List.of());
+        ActionDetailsCopyService actionDetailsCopyService = new ActionDetailsCopyService(elementDatabaseService,
+                instructionCopyService, List.of(new DownloadedDocumentTextCheckDetailsCopyVariant()));
+        TestPlanPromotionService service = new TestPlanPromotionService(actionDetailsCopyService);
+
+        TestPlanEntity source = new TestPlanEntity().setId(9L)
+                                                    .setApplicationId(1L)
+                                                    .setStageId(2L)
+                                                    .setLabel("plan")
+                                                    .setRetired(true)
+                                                    .setTestSteps(List.of(new ActionEntity().setId(100L)
+                                                                                            .setActionId(100L + 1)
+                                                                                            .setLabel("action-" + 100L)
+                                                                                            .setDetails(
+                                                                                                    new DownloadedDocumentTextCheckDetailsEntity(
+                                                                                                            "report.pdf",
+                                                                                                            "approved",
+                                                                                                            true))
+                                                                                            .setPosition(
+                                                                                                    new PositionEntity().setXCoordinatePixels(
+                                                                                                            BigDecimal.ONE)
+                                                                                                                        .setYCoordinatePixels(
+                                                                                                                                BigDecimal.TEN))
+                                                                                            .setNextActions(
+                                                                                                    List.of())));
+
+        ActionDetailsEntity details = service.copyToStage(source, 3L)
+                                             .orElseThrow()
+                                             .entity()
+                                             .getTestSteps()
+                                             .getFirst()
+                                             .getDetails();
+
+        DownloadedDocumentTextCheckDetailsEntity documentDetails = (DownloadedDocumentTextCheckDetailsEntity) details;
         assertEquals(true, documentDetails.getCaseSensitive());
+    }
+
+    @Test
+    @DisplayName("Copy To Stage Should Copy Downloaded Document Text Check Details — No Element Lookup")
+    void copyToStage_ShouldCopyDownloadedDocumentTextCheckDetails_NoElementLookup() {
+        ElementDatabaseService elementDatabaseService = mock(ElementDatabaseService.class);
+        ValueComputationInstructionCopyService instructionCopyService = new ValueComputationInstructionCopyService(
+                List.of());
+        ActionDetailsCopyService actionDetailsCopyService = new ActionDetailsCopyService(elementDatabaseService,
+                instructionCopyService, List.of(new DownloadedDocumentTextCheckDetailsCopyVariant()));
+        TestPlanPromotionService service = new TestPlanPromotionService(actionDetailsCopyService);
+
+        TestPlanEntity source = new TestPlanEntity().setId(9L)
+                                                    .setApplicationId(1L)
+                                                    .setStageId(2L)
+                                                    .setLabel("plan")
+                                                    .setRetired(true)
+                                                    .setTestSteps(List.of(new ActionEntity().setId(100L)
+                                                                                            .setActionId(100L + 1)
+                                                                                            .setLabel("action-" + 100L)
+                                                                                            .setDetails(
+                                                                                                    new DownloadedDocumentTextCheckDetailsEntity(
+                                                                                                            "report.pdf",
+                                                                                                            "approved",
+                                                                                                            true))
+                                                                                            .setPosition(
+                                                                                                    new PositionEntity().setXCoordinatePixels(
+                                                                                                            BigDecimal.ONE)
+                                                                                                                        .setYCoordinatePixels(
+                                                                                                                                BigDecimal.TEN))
+                                                                                            .setNextActions(
+                                                                                                    List.of())));
+
+        ActionDetailsEntity details = service.copyToStage(source, 3L)
+                                             .orElseThrow()
+                                             .entity()
+                                             .getTestSteps()
+                                             .getFirst()
+                                             .getDetails();
+
+        DownloadedDocumentTextCheckDetailsEntity documentDetails = (DownloadedDocumentTextCheckDetailsEntity) details;
         verifyNoInteractions(elementDatabaseService);
     }
 
