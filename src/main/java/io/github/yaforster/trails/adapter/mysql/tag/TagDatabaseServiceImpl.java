@@ -43,8 +43,7 @@ public class TagDatabaseServiceImpl implements TagDatabaseService {
     @Override
     @Transactional(readOnly = true)
     public Optional<Tag> getTag(Long tagId) {
-        return tags.findById(tagId)
-                   .map(mapper::toDomain);
+        return tags.findById(tagId).map(mapper::toDomain);
     }
 
     @Override
@@ -113,11 +112,10 @@ public class TagDatabaseServiceImpl implements TagDatabaseService {
             return List.of();
         }
         return tags.findAllById(tagIds)
-                   .stream()
-                   .map(mapper::toReference)
-                   .sorted((left, right) -> left.id()
-                                                .compareTo(right.id()))
-                   .toList();
+                .stream()
+                .map(mapper::toReference)
+                .sorted((left, right) -> left.id().compareTo(right.id()))
+                .toList();
     }
 
     private Tag saveUniqueLabel(TagEntity entity) {
@@ -129,37 +127,30 @@ public class TagDatabaseServiceImpl implements TagDatabaseService {
     }
 
     private void ensureLabelAvailable(TagDefinition definition, Long unchangedTagId) {
-        tags.findByNormalizedLabel(definition.normalizedLabel())
-            .ifPresent(existing -> {
-                if (!existing.getId()
-                             .equals(unchangedTagId)) {
-                    throw new TagLabelConflictException();
-                }
-            });
+        tags.findByNormalizedLabel(definition.normalizedLabel()).ifPresent(existing -> {
+            if (!existing.getId().equals(unchangedTagId)) {
+                throw new TagLabelConflictException();
+            }
+        });
     }
 
     private Specification<TagEntity> tagScope(TagPage page) {
         Specification<TagEntity> scope = page.includeRetired()
                 ? (root, query, builder) -> builder.conjunction()
                 : (root, query, builder) -> builder.isFalse(root.get("retired"));
-        String query = Optional.ofNullable(page.search())
-                               .map(String::strip)
-                               .orElse("");
+        String query = Optional.ofNullable(page.search()).map(String::strip).orElse("");
         if (query.isEmpty()) {
             return scope;
         }
         String pattern = "%" + query.toLowerCase(Locale.ROOT) + "%";
-        return scope.and((root, criteria, builder) -> builder.or(
-                builder.like(builder.lower(root.get("label")), pattern),
-                builder.like(builder.lower(root.get("description")), pattern), builder.like(root.get("id")
-                                                                                                .as(String.class),
-                        "%" + query + "%")));
+        return scope
+                .and((root, criteria, builder) -> builder.or(builder.like(builder.lower(root.get("label")), pattern),
+                        builder.like(builder.lower(root.get("description")), pattern),
+                        builder.like(root.get("id").as(String.class), "%" + query + "%")));
     }
 
     private PageRequest pageRequest(int page, int size) {
-        return PageRequest.of(page, size, Sort.by("normalizedLabel")
-                                              .ascending()
-                                              .and(Sort.by("id")));
+        return PageRequest.of(page, size, Sort.by("normalizedLabel").ascending().and(Sort.by("id")));
     }
 
     private <T> PagedResult<T> toPagedResult(Page<T> page) {

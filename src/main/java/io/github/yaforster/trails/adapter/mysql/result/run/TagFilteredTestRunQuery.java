@@ -23,11 +23,10 @@ public class TagFilteredTestRunQuery {
     }
 
     public Page<TestRunResultEntity> find(TestRunPage filter, PageRequest pageable) {
-        String condition = filter.tagFilter()
-                                 .matchMode() == TagMatchMode.ALL
-                                         ? "(select count(distinct tag.id) from TestRunResultEntity matched join matched.tags tag "
-                                                 + "where matched.id = run.id and tag.id in :tagIds) = :tagCount"
-                                         : "run.id in (" + MATCHED_RUNS + ")";
+        String condition = filter.tagFilter().matchMode() == TagMatchMode.ALL
+                ? "(select count(distinct tag.id) from TestRunResultEntity matched join matched.tags tag "
+                        + "where matched.id = run.id and tag.id in :tagIds) = :tagCount"
+                : "run.id in (" + MATCHED_RUNS + ")";
         String scope = "run.applicationId = :applicationId and run.stageId = :stageId and " + condition;
         List<TestRunResultEntity> runs = selectRuns(scope, filter, pageable);
         long total = countRuns(scope, filter);
@@ -40,13 +39,13 @@ public class TagFilteredTestRunQuery {
                 TestRunResultEntity.class);
         applyParameters(query, filter);
         return query.setFirstResult(Math.toIntExact(pageable.getOffset()))
-                    .setMaxResults(pageable.getPageSize())
-                    .getResultList();
+                .setMaxResults(pageable.getPageSize())
+                .getResultList();
     }
 
     private long countRuns(String scope, TestRunPage filter) {
-        TypedQuery<Long> query = entityManager.createQuery(
-                "select count(run) from TestRunResultEntity run where " + scope, Long.class);
+        TypedQuery<Long> query = entityManager
+                .createQuery("select count(run) from TestRunResultEntity run where " + scope, Long.class);
         applyParameters(query, filter);
         return query.getSingleResult();
     }
@@ -54,11 +53,10 @@ public class TagFilteredTestRunQuery {
     private void applyParameters(TypedQuery<?> query, TestRunPage filter) {
         TagFilter tagFilter = filter.tagFilter();
         query.setParameter("applicationId", filter.applicationId())
-             .setParameter("stageId", filter.stageId())
-             .setParameter("tagIds", tagFilter.tagIds());
+                .setParameter("stageId", filter.stageId())
+                .setParameter("tagIds", tagFilter.tagIds());
         if (tagFilter.matchMode() == TagMatchMode.ALL) {
-            query.setParameter("tagCount", tagFilter.tagIds()
-                                                    .size());
+            query.setParameter("tagCount", tagFilter.tagIds().size());
         }
     }
 }

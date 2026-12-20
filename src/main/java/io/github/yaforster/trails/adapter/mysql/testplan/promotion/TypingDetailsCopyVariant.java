@@ -1,11 +1,10 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.promotion;
 
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionDetailsEntity;
-import io.github.yaforster.trails.adapter.mysql.testplan.entity.instruction.ValueComputationInstructionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.TypingDetailsEntity;
-import org.springframework.stereotype.Component;
-
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.instruction.ValueComputationInstructionEntity;
 import java.util.Optional;
+import org.springframework.stereotype.Component;
 
 @Component
 class TypingDetailsCopyVariant extends AbstractActionDetailsCopyVariant<TypingDetailsEntity> {
@@ -16,13 +15,11 @@ class TypingDetailsCopyVariant extends AbstractActionDetailsCopyVariant<TypingDe
 
     @Override
     protected Optional<ActionDetailsEntity> copyDetails(TypingDetailsEntity details, ActionDetailsCopyContext context) {
-        return context.targetElementId(details.getElementID())
-                      .map(targetElementId -> {
-                          ValueComputationInstructionEntity instruction = context.copyValueComputation(
-                                  details.getValueComputation());
-                          return new TypingDetailsEntity(targetElementId, details.isClearBeforeTyping(),
-                                  details.getDelayAfterClearMillis(), instruction);
-                      });
+        return context.targetElementId(details.getElementID()).map(targetElementId -> {
+            ValueComputationInstructionEntity instruction = context.copyValueComputation(details.getValueComputation());
+            return new TypingDetailsEntity(targetElementId, details.isClearBeforeTyping(),
+                    details.getDelayAfterClearMillis(), instruction);
+        });
     }
 
 }

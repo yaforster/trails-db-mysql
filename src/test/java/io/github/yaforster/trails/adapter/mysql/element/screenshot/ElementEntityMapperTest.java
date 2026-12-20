@@ -1,14 +1,14 @@
 package io.github.yaforster.trails.adapter.mysql.element.screenshot;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import io.github.yaforster.trails.core.data.ElementType;
 import io.github.yaforster.trails.core.definition.ElementDefinition;
 import io.github.yaforster.trails.core.persisted.PersistedElement;
 import io.github.yaforster.trails.core.test.action.element.LocatorType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 class ElementEntityMapperTest {
 

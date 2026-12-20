@@ -17,8 +17,7 @@ public class ActionResultTypeMapper {
             case TechnicalFailureEntity _ -> ActionResultType.TECHNICAL_FAILURE;
             case null -> throw new IllegalArgumentException(MISSING_RESULT);
             default -> {
-                String message = UNKNOWN_RESULT_TYPE.formatted(entity.getClass()
-                                                                     .getName());
+                String message = UNKNOWN_RESULT_TYPE.formatted(entity.getClass().getName());
                 throw new IllegalStateException(message);
             }
         };

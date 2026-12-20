@@ -9,13 +9,12 @@ import io.github.yaforster.trails.core.deletion.DeletionFailure;
 import io.github.yaforster.trails.core.deletion.DeletionNotFound;
 import io.github.yaforster.trails.core.deletion.DeletionSuccess;
 import io.github.yaforster.trails.core.persisted.PersistedApplication;
+import java.util.Optional;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @AllArgsConstructor
 @Service

@@ -8,14 +8,13 @@ import io.github.yaforster.trails.core.deletion.DeletionFailure;
 import io.github.yaforster.trails.core.deletion.DeletionNotFound;
 import io.github.yaforster.trails.core.deletion.DeletionSuccess;
 import io.github.yaforster.trails.core.persisted.PersistedStage;
+import java.util.Optional;
+import java.util.Set;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
-import java.util.Set;
 
 @AllArgsConstructor
 @Service
@@ -97,8 +96,7 @@ public class StageDatabaseServiceImpl implements StageDatabaseService {
 
     @Override
     public Set<Long> findApplicationIdsWithStages(ApplicationsWithStages applications) {
-        if (applications.applicationIds()
-                        .isEmpty()) {
+        if (applications.applicationIds().isEmpty()) {
             return Set.of();
         }
         return repository.findApplicationIdsWithActiveStages(applications.applicationIds());

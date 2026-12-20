@@ -1,11 +1,10 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.promotion;
 
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionDetailsEntity;
-import io.github.yaforster.trails.adapter.mysql.testplan.entity.instruction.ValueComputationInstructionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.SwitchWebsiteDetailsEntity;
-import org.springframework.stereotype.Component;
-
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.instruction.ValueComputationInstructionEntity;
 import java.util.Optional;
+import org.springframework.stereotype.Component;
 
 @Component
 class SwitchWebsiteDetailsCopyVariant extends AbstractActionDetailsCopyVariant<SwitchWebsiteDetailsEntity> {

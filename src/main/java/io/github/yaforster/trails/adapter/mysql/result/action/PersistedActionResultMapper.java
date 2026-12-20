@@ -2,10 +2,9 @@ package io.github.yaforster.trails.adapter.mysql.result.action;
 
 import io.github.yaforster.trails.core.persisted.ActionResultType;
 import io.github.yaforster.trails.core.persisted.PersistedActionResult;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor

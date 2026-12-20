@@ -1,12 +1,11 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.promotion;
 
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.instruction.ValueComputationInstructionEntity;
-import org.springframework.stereotype.Component;
-
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.stereotype.Component;
 
 @Component
 public class ValueComputationInstructionCopyService {
@@ -44,15 +43,14 @@ public class ValueComputationInstructionCopyService {
             return exactVariant;
         }
         return variants.entrySet()
-                       .stream()
-                       .filter(entry -> entry.getKey()
-                                             .isAssignableFrom(instructionType))
-                       .map(Map.Entry::getValue)
-                       .findFirst()
-                       .orElseThrow(() -> {
-                           String message = UNHANDLED_INSTRUCTION.formatted(instructionType.getName());
-                           return new IllegalStateException(message);
-                       });
+                .stream()
+                .filter(entry -> entry.getKey().isAssignableFrom(instructionType))
+                .map(Map.Entry::getValue)
+                .findFirst()
+                .orElseThrow(() -> {
+                    String message = UNHANDLED_INSTRUCTION.formatted(instructionType.getName());
+                    return new IllegalStateException(message);
+                });
     }
 
     private static Map<Class<? extends ValueComputationInstructionEntity>, ValueComputationInstructionCopyVariant> indexVariants(

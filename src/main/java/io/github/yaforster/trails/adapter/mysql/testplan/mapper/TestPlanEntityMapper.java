@@ -10,15 +10,14 @@ import io.github.yaforster.trails.core.definition.TestPlanGroup;
 import io.github.yaforster.trails.core.persisted.PersistedTestPlan;
 import io.github.yaforster.trails.core.test.Action;
 import io.github.yaforster.trails.core.test.action.value.ValueComputationInstruction;
-import lombok.AllArgsConstructor;
-import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Component;
 
 @AllArgsConstructor
 @Component
@@ -28,9 +27,9 @@ public class TestPlanEntityMapper {
 
     public TestPlan fromEntity(TestPlanEntity entity) {
         LinkedList<Action> actions = entity.getTestSteps()
-                                           .stream()
-                                           .map(actionMapper::fromEntity)
-                                           .collect(Collectors.toCollection(LinkedList::new));
+                .stream()
+                .map(actionMapper::fromEntity)
+                .collect(Collectors.toCollection(LinkedList::new));
         List<TestPlanGroup> groups = mapGroups(entity.getGroups());
         List<Long> tagIds = tagIds(entity);
         return new TestPlan(entity.getId(), entity.getApplicationId(), entity.getStageId(), entity.getLabel(), actions,
@@ -39,9 +38,9 @@ public class TestPlanEntityMapper {
 
     public TestPlan fromEntity(TestPlanEntity entity, UnaryOperator<ValueComputationInstruction> instructionResolver) {
         LinkedList<Action> actions = entity.getTestSteps()
-                                           .stream()
-                                           .map(action -> actionMapper.fromEntity(action, instructionResolver))
-                                           .collect(Collectors.toCollection(LinkedList::new));
+                .stream()
+                .map(action -> actionMapper.fromEntity(action, instructionResolver))
+                .collect(Collectors.toCollection(LinkedList::new));
         List<TestPlanGroup> groups = mapGroups(entity.getGroups());
         List<Long> tagIds = tagIds(entity);
         return new TestPlan(entity.getId(), entity.getApplicationId(), entity.getStageId(), entity.getLabel(), actions,
@@ -57,10 +56,9 @@ public class TestPlanEntityMapper {
         entity.setStageId(stageId);
         entity.setLabel(testPlan.getLabel());
         List<ActionEntity> actionEntities = testPlan.getActions()
-                                                    .stream()
-                                                    .map(action -> actionMapper.toEntity(action, applicationId,
-                                                            stageId))
-                                                    .collect(Collectors.toCollection(LinkedList::new));
+                .stream()
+                .map(action -> actionMapper.toEntity(action, applicationId, stageId))
+                .collect(Collectors.toCollection(LinkedList::new));
         entity.setTestSteps(actionEntities);
         List<TestPlanGroupEntity> groups = mapGroupsToEntities(testPlan.getGroups());
         entity.setGroups(groups);
@@ -76,10 +74,9 @@ public class TestPlanEntityMapper {
         entity.setStageId(stageId);
         entity.setLabel(definition.label());
         List<ActionEntity> actionEntities = definition.actions()
-                                                      .stream()
-                                                      .map(action -> actionMapper.toEntity(action, applicationId,
-                                                              stageId))
-                                                      .collect(Collectors.toCollection(ArrayList::new));
+                .stream()
+                .map(action -> actionMapper.toEntity(action, applicationId, stageId))
+                .collect(Collectors.toCollection(ArrayList::new));
         entity.setTestSteps(actionEntities);
         List<TestPlanGroupEntity> groups = mapGroupsToEntities(definition.groups());
         entity.setGroups(groups);
@@ -90,14 +87,11 @@ public class TestPlanEntityMapper {
         if (groups == null) {
             return List.of();
         }
-        return groups.stream()
-                     .map(this::toGroup)
-                     .toList();
+        return groups.stream().map(this::toGroup).toList();
     }
 
     private TestPlanGroup toGroup(TestPlanGroupEntity group) {
-        List<Long> references = Optional.ofNullable(group.getActionReferenceIds())
-                                        .orElseGet(List::of);
+        List<Long> references = Optional.ofNullable(group.getActionReferenceIds()).orElseGet(List::of);
         return new TestPlanGroup(group.getLabel(), group.getXCoordinatePixels(), group.getYCoordinatePixels(),
                 group.getWidthPixels(), group.getHeightPixels(), references);
     }
@@ -106,21 +100,19 @@ public class TestPlanEntityMapper {
         if (groups == null) {
             return new ArrayList<>();
         }
-        return groups.stream()
-                     .map(this::toGroupEntity)
-                     .collect(Collectors.toCollection(ArrayList::new));
+        return groups.stream().map(this::toGroupEntity).collect(Collectors.toCollection(ArrayList::new));
     }
 
     private TestPlanGroupEntity toGroupEntity(TestPlanGroup group) {
         List<Long> references = Optional.ofNullable(group.actionReferenceIds())
-                                        .map(ArrayList::new)
-                                        .orElseGet(ArrayList::new);
+                .map(ArrayList::new)
+                .orElseGet(ArrayList::new);
         return new TestPlanGroupEntity().setLabel(group.label())
-                                        .setXCoordinatePixels(group.xCoordinate())
-                                        .setYCoordinatePixels(group.yCoordinate())
-                                        .setWidthPixels(group.widthPixels())
-                                        .setHeightPixels(group.heightPixels())
-                                        .setActionReferenceIds(references);
+                .setXCoordinatePixels(group.xCoordinate())
+                .setYCoordinatePixels(group.yCoordinate())
+                .setWidthPixels(group.widthPixels())
+                .setHeightPixels(group.heightPixels())
+                .setActionReferenceIds(references);
     }
 
     public PersistedTestPlan mapEntityToPersistedTestPlan(TestPlanEntity entity) {
@@ -131,11 +123,7 @@ public class TestPlanEntityMapper {
     }
 
     private List<Long> tagIds(TestPlanEntity entity) {
-        return entity.getTags()
-                     .stream()
-                     .map(tag -> tag.getId())
-                     .sorted()
-                     .toList();
+        return entity.getTags().stream().map(tag -> tag.getId()).sorted().toList();
     }
 
 }

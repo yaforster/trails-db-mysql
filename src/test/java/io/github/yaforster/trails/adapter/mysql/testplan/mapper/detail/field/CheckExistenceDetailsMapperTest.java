@@ -1,5 +1,8 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail.field;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.PositionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.CheckExistenceActionDetailsEntity;
@@ -9,16 +12,11 @@ import io.github.yaforster.trails.core.test.Position;
 import io.github.yaforster.trails.core.test.action.element.CheckExistenceAction;
 import io.github.yaforster.trails.core.test.action.element.Locator;
 import io.github.yaforster.trails.core.test.action.element.LocatorType;
+import java.math.BigDecimal;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-
-import java.util.List;
-
-import java.math.BigDecimal;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.when;
 
 class CheckExistenceDetailsMapperTest {
 
@@ -32,8 +30,8 @@ class CheckExistenceDetailsMapperTest {
         CheckExistenceAction action = Mockito.mock(CheckExistenceAction.class);
         Locator locatorForEntity = new Locator(LocatorType.CSS, ".exists");
         when(action.getLocatorForElementToActOn()).thenReturn(locatorForEntity);
-        when(elementDatabaseService.getElementIDByLocator(
-                new ElementDatabaseService.ElementLocator(1L, 2L, ".exists"))).thenReturn(55L);
+        when(elementDatabaseService.getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, ".exists")))
+                .thenReturn(55L);
 
         CheckExistenceActionDetailsEntity detailsEntity = mapper.toEntity(action, 1L, 2L);
         assertEquals(55L, detailsEntity.getElementID());
@@ -49,18 +47,18 @@ class CheckExistenceDetailsMapperTest {
         CheckExistenceAction action = Mockito.mock(CheckExistenceAction.class);
         Locator locatorForEntity = new Locator(LocatorType.CSS, ".exists");
         when(action.getLocatorForElementToActOn()).thenReturn(locatorForEntity);
-        when(elementDatabaseService.getElementIDByLocator(
-                new ElementDatabaseService.ElementLocator(1L, 2L, ".exists"))).thenReturn(55L);
+        when(elementDatabaseService.getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, ".exists")))
+                .thenReturn(55L);
 
         CheckExistenceActionDetailsEntity detailsEntity = mapper.toEntity(action, 1L, 2L);
 
         ActionEntity actionEntity = new ActionEntity().setId(10L)
-                                                      .setLabel("action")
-                                                      .setNextActions(List.of(2L, 3L))
-                                                      .setId(11L)
-                                                      .setLabel("exists");
+                .setLabel("action")
+                .setNextActions(List.of(2L, 3L))
+                .setId(11L)
+                .setLabel("exists");
         PositionEntity positionEntity = new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
-                                                            .setYCoordinatePixels(BigDecimal.TEN);
+                .setYCoordinatePixels(BigDecimal.TEN);
         actionEntity.setPosition(positionEntity);
         Locator locatorFromEntity = new Locator(LocatorType.XPATH, "//div");
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
@@ -81,18 +79,18 @@ class CheckExistenceDetailsMapperTest {
         CheckExistenceAction action = Mockito.mock(CheckExistenceAction.class);
         Locator locatorForEntity = new Locator(LocatorType.CSS, ".exists");
         when(action.getLocatorForElementToActOn()).thenReturn(locatorForEntity);
-        when(elementDatabaseService.getElementIDByLocator(
-                new ElementDatabaseService.ElementLocator(1L, 2L, ".exists"))).thenReturn(55L);
+        when(elementDatabaseService.getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, ".exists")))
+                .thenReturn(55L);
 
         CheckExistenceActionDetailsEntity detailsEntity = mapper.toEntity(action, 1L, 2L);
 
         ActionEntity actionEntity = new ActionEntity().setId(10L)
-                                                      .setLabel("action")
-                                                      .setNextActions(List.of(2L, 3L))
-                                                      .setId(11L)
-                                                      .setLabel("exists");
+                .setLabel("action")
+                .setNextActions(List.of(2L, 3L))
+                .setId(11L)
+                .setLabel("exists");
         PositionEntity positionEntity = new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
-                                                            .setYCoordinatePixels(BigDecimal.TEN);
+                .setYCoordinatePixels(BigDecimal.TEN);
         actionEntity.setPosition(positionEntity);
         Locator locatorFromEntity = new Locator(LocatorType.XPATH, "//div");
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
@@ -113,18 +111,18 @@ class CheckExistenceDetailsMapperTest {
         CheckExistenceAction action = Mockito.mock(CheckExistenceAction.class);
         Locator locatorForEntity = new Locator(LocatorType.CSS, ".exists");
         when(action.getLocatorForElementToActOn()).thenReturn(locatorForEntity);
-        when(elementDatabaseService.getElementIDByLocator(
-                new ElementDatabaseService.ElementLocator(1L, 2L, ".exists"))).thenReturn(55L);
+        when(elementDatabaseService.getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, ".exists")))
+                .thenReturn(55L);
 
         CheckExistenceActionDetailsEntity detailsEntity = mapper.toEntity(action, 1L, 2L);
 
         ActionEntity actionEntity = new ActionEntity().setId(10L)
-                                                      .setLabel("action")
-                                                      .setNextActions(List.of(2L, 3L))
-                                                      .setId(11L)
-                                                      .setLabel("exists");
+                .setLabel("action")
+                .setNextActions(List.of(2L, 3L))
+                .setId(11L)
+                .setLabel("exists");
         PositionEntity positionEntity = new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
-                                                            .setYCoordinatePixels(BigDecimal.TEN);
+                .setYCoordinatePixels(BigDecimal.TEN);
         actionEntity.setPosition(positionEntity);
         Locator locatorFromEntity = new Locator(LocatorType.XPATH, "//div");
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
@@ -145,18 +143,18 @@ class CheckExistenceDetailsMapperTest {
         CheckExistenceAction action = Mockito.mock(CheckExistenceAction.class);
         Locator locatorForEntity = new Locator(LocatorType.CSS, ".exists");
         when(action.getLocatorForElementToActOn()).thenReturn(locatorForEntity);
-        when(elementDatabaseService.getElementIDByLocator(
-                new ElementDatabaseService.ElementLocator(1L, 2L, ".exists"))).thenReturn(55L);
+        when(elementDatabaseService.getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, ".exists")))
+                .thenReturn(55L);
 
         CheckExistenceActionDetailsEntity detailsEntity = mapper.toEntity(action, 1L, 2L);
 
         ActionEntity actionEntity = new ActionEntity().setId(10L)
-                                                      .setLabel("action")
-                                                      .setNextActions(List.of(2L, 3L))
-                                                      .setId(11L)
-                                                      .setLabel("exists");
+                .setLabel("action")
+                .setNextActions(List.of(2L, 3L))
+                .setId(11L)
+                .setLabel("exists");
         PositionEntity positionEntity = new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
-                                                            .setYCoordinatePixels(BigDecimal.TEN);
+                .setYCoordinatePixels(BigDecimal.TEN);
         actionEntity.setPosition(positionEntity);
         Locator locatorFromEntity = new Locator(LocatorType.XPATH, "//div");
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
@@ -177,18 +175,18 @@ class CheckExistenceDetailsMapperTest {
         CheckExistenceAction action = Mockito.mock(CheckExistenceAction.class);
         Locator locatorForEntity = new Locator(LocatorType.CSS, ".exists");
         when(action.getLocatorForElementToActOn()).thenReturn(locatorForEntity);
-        when(elementDatabaseService.getElementIDByLocator(
-                new ElementDatabaseService.ElementLocator(1L, 2L, ".exists"))).thenReturn(55L);
+        when(elementDatabaseService.getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, ".exists")))
+                .thenReturn(55L);
 
         CheckExistenceActionDetailsEntity detailsEntity = mapper.toEntity(action, 1L, 2L);
 
         ActionEntity actionEntity = new ActionEntity().setId(10L)
-                                                      .setLabel("action")
-                                                      .setNextActions(List.of(2L, 3L))
-                                                      .setId(11L)
-                                                      .setLabel("exists");
+                .setLabel("action")
+                .setNextActions(List.of(2L, 3L))
+                .setId(11L)
+                .setLabel("exists");
         PositionEntity positionEntity = new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
-                                                            .setYCoordinatePixels(BigDecimal.TEN);
+                .setYCoordinatePixels(BigDecimal.TEN);
         actionEntity.setPosition(positionEntity);
         Locator locatorFromEntity = new Locator(LocatorType.XPATH, "//div");
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);

@@ -1,9 +1,9 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail.field;
 
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
-import io.github.yaforster.trails.core.test.Position;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.CoordinateClickDetailsEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.mapper.PositionEntityMapper;
+import io.github.yaforster.trails.core.test.Position;
 import io.github.yaforster.trails.core.test.action.browser.CoordinateClickAction;
 import io.github.yaforster.trails.core.test.action.browser.ViewportCoordinates;
 import lombok.RequiredArgsConstructor;
@@ -24,12 +24,12 @@ public class CoordinateClickDetailsMapper {
         ViewportCoordinates coordinates = new ViewportCoordinates(details.getXCoordinate(), details.getYCoordinate());
         Position position = positionMapper.fromEntity(entity.getPosition());
         return CoordinateClickAction.builder()
-                                    .actionID(entity.getId())
-                                    .label(entity.getLabel())
-                                    .nextActions(entity.getNextActions())
-                                    .viewportCoordinates(coordinates)
-                                    .position(position)
-                                    .build();
+                .actionID(entity.getId())
+                .label(entity.getLabel())
+                .nextActions(entity.getNextActions())
+                .viewportCoordinates(coordinates)
+                .position(position)
+                .build();
     }
 
 }

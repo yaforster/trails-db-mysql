@@ -1,25 +1,5 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail;
 
-import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionDetailsEntity;
-import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
-import io.github.yaforster.trails.adapter.mysql.testplan.entity.PositionEntity;
-import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.*;
-import io.github.yaforster.trails.adapter.mysql.testplan.mapper.PositionEntityMapper;
-import io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail.variant.ActionEntityVariantMapper;
-import io.github.yaforster.trails.core.MappingException;
-import io.github.yaforster.trails.core.test.Action;
-import io.github.yaforster.trails.core.test.Position;
-import io.github.yaforster.trails.core.test.action.browser.*;
-import io.github.yaforster.trails.core.test.action.browser.storage.*;
-import io.github.yaforster.trails.core.test.action.browser.viewport.MoveViewportAction;
-import io.github.yaforster.trails.core.test.action.document.CheckDownloadedDocumentTextAction;
-import io.github.yaforster.trails.core.test.action.download.CheckDownloadedFileAction;
-import io.github.yaforster.trails.core.test.action.element.*;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -29,6 +9,50 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.PositionEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.CheckExistenceActionDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.ClickActionDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.CookieSearchDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.CoordinateClickDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.DownloadedDocumentTextCheckDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.DownloadedFileCheckDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.ElementValueCheckDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.ExplicitWaitDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.LocalStorageSearchDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.ResizeViewportDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.SelectionDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.SessionStorageSearchDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.SwitchWebsiteDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.TextCheckDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.TypingDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.ViewportMoveDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.mapper.PositionEntityMapper;
+import io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail.variant.ActionEntityVariantMapper;
+import io.github.yaforster.trails.core.MappingException;
+import io.github.yaforster.trails.core.test.Action;
+import io.github.yaforster.trails.core.test.Position;
+import io.github.yaforster.trails.core.test.action.browser.CoordinateClickAction;
+import io.github.yaforster.trails.core.test.action.browser.ExplicitWaitAction;
+import io.github.yaforster.trails.core.test.action.browser.ResizeViewportAction;
+import io.github.yaforster.trails.core.test.action.browser.SwitchWebsiteAction;
+import io.github.yaforster.trails.core.test.action.browser.storage.CheckCookieAction;
+import io.github.yaforster.trails.core.test.action.browser.storage.CheckLocalStorageAction;
+import io.github.yaforster.trails.core.test.action.browser.storage.CheckSessionStorageAction;
+import io.github.yaforster.trails.core.test.action.browser.viewport.MoveViewportAction;
+import io.github.yaforster.trails.core.test.action.document.CheckDownloadedDocumentTextAction;
+import io.github.yaforster.trails.core.test.action.download.CheckDownloadedFileAction;
+import io.github.yaforster.trails.core.test.action.element.CheckExistenceAction;
+import io.github.yaforster.trails.core.test.action.element.ClickAction;
+import io.github.yaforster.trails.core.test.action.element.ElementValueCheckAction;
+import io.github.yaforster.trails.core.test.action.element.SelectAction;
+import io.github.yaforster.trails.core.test.action.element.TextCheckAction;
+import io.github.yaforster.trails.core.test.action.element.TypingAction;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
 class ActionEntityMapperTest {
 
     @Test
@@ -37,10 +61,8 @@ class ActionEntityMapperTest {
         TypingAction action = mock(TypingAction.class);
         when(action.getActionID()).thenReturn(1L);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(TypingAction.class).when(variant)
-                                    .actionType();
-        doReturn(TypingDetailsEntity.class).when(variant)
-                                           .detailsType();
+        doReturn(TypingAction.class).when(variant).actionType();
+        doReturn(TypingDetailsEntity.class).when(variant).detailsType();
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
         ActionEntity entity = mapper.toEntity(action, 1L, 2L);
@@ -54,10 +76,8 @@ class ActionEntityMapperTest {
         TypingAction action = mock(TypingAction.class);
         when(action.getLabel()).thenReturn("typing");
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(TypingAction.class).when(variant)
-                                    .actionType();
-        doReturn(TypingDetailsEntity.class).when(variant)
-                                           .detailsType();
+        doReturn(TypingAction.class).when(variant).actionType();
+        doReturn(TypingDetailsEntity.class).when(variant).detailsType();
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
         ActionEntity entity = mapper.toEntity(action, 1L, 2L);
@@ -71,10 +91,8 @@ class ActionEntityMapperTest {
         TypingAction action = mock(TypingAction.class);
         when(action.getNextActions()).thenReturn(List.of(2L, 3L));
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(TypingAction.class).when(variant)
-                                    .actionType();
-        doReturn(TypingDetailsEntity.class).when(variant)
-                                           .detailsType();
+        doReturn(TypingAction.class).when(variant).actionType();
+        doReturn(TypingDetailsEntity.class).when(variant).detailsType();
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
         ActionEntity entity = mapper.toEntity(action, 1L, 2L);
@@ -92,10 +110,8 @@ class ActionEntityMapperTest {
         PositionEntityMapper positionMapper = mock(PositionEntityMapper.class);
         when(positionMapper.toEntity(position)).thenReturn(positionEntity);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(TypingAction.class).when(variant)
-                                    .actionType();
-        doReturn(TypingDetailsEntity.class).when(variant)
-                                           .detailsType();
+        doReturn(TypingAction.class).when(variant).actionType();
+        doReturn(TypingDetailsEntity.class).when(variant).detailsType();
         ActionEntityMapper mapper = new ActionEntityMapper(positionMapper, List.of(variant));
 
         ActionEntity entity = mapper.toEntity(action, 1L, 2L);
@@ -109,10 +125,8 @@ class ActionEntityMapperTest {
         TypingAction action = mock(TypingAction.class);
         TypingDetailsEntity details = new TypingDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(TypingAction.class).when(variant)
-                                    .actionType();
-        doReturn(TypingDetailsEntity.class).when(variant)
-                                           .detailsType();
+        doReturn(TypingAction.class).when(variant).actionType();
+        doReturn(TypingDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -128,10 +142,8 @@ class ActionEntityMapperTest {
         TypingDetailsEntity details = new TypingDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(TypingAction.class).when(variant)
-                                    .actionType();
-        doReturn(TypingDetailsEntity.class).when(variant)
-                                           .detailsType();
+        doReturn(TypingAction.class).when(variant).actionType();
+        doReturn(TypingDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -146,10 +158,8 @@ class ActionEntityMapperTest {
         ClickAction action = mock(ClickAction.class);
         ClickActionDetailsEntity details = new ClickActionDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(ClickAction.class).when(variant)
-                                   .actionType();
-        doReturn(ClickActionDetailsEntity.class).when(variant)
-                                                .detailsType();
+        doReturn(ClickAction.class).when(variant).actionType();
+        doReturn(ClickActionDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -165,10 +175,8 @@ class ActionEntityMapperTest {
         ClickActionDetailsEntity details = new ClickActionDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(ClickAction.class).when(variant)
-                                   .actionType();
-        doReturn(ClickActionDetailsEntity.class).when(variant)
-                                                .detailsType();
+        doReturn(ClickAction.class).when(variant).actionType();
+        doReturn(ClickActionDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -183,10 +191,8 @@ class ActionEntityMapperTest {
         CoordinateClickAction action = mock(CoordinateClickAction.class);
         CoordinateClickDetailsEntity details = new CoordinateClickDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(CoordinateClickAction.class).when(variant)
-                                             .actionType();
-        doReturn(CoordinateClickDetailsEntity.class).when(variant)
-                                                    .detailsType();
+        doReturn(CoordinateClickAction.class).when(variant).actionType();
+        doReturn(CoordinateClickDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -202,10 +208,8 @@ class ActionEntityMapperTest {
         CoordinateClickDetailsEntity details = new CoordinateClickDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(CoordinateClickAction.class).when(variant)
-                                             .actionType();
-        doReturn(CoordinateClickDetailsEntity.class).when(variant)
-                                                    .detailsType();
+        doReturn(CoordinateClickAction.class).when(variant).actionType();
+        doReturn(CoordinateClickDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -220,10 +224,8 @@ class ActionEntityMapperTest {
         ResizeViewportAction action = mock(ResizeViewportAction.class);
         ResizeViewportDetailsEntity details = new ResizeViewportDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(ResizeViewportAction.class).when(variant)
-                                            .actionType();
-        doReturn(ResizeViewportDetailsEntity.class).when(variant)
-                                                   .detailsType();
+        doReturn(ResizeViewportAction.class).when(variant).actionType();
+        doReturn(ResizeViewportDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -239,10 +241,8 @@ class ActionEntityMapperTest {
         ResizeViewportDetailsEntity details = new ResizeViewportDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(ResizeViewportAction.class).when(variant)
-                                            .actionType();
-        doReturn(ResizeViewportDetailsEntity.class).when(variant)
-                                                   .detailsType();
+        doReturn(ResizeViewportAction.class).when(variant).actionType();
+        doReturn(ResizeViewportDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -257,10 +257,8 @@ class ActionEntityMapperTest {
         CheckExistenceAction action = mock(CheckExistenceAction.class);
         CheckExistenceActionDetailsEntity details = new CheckExistenceActionDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(CheckExistenceAction.class).when(variant)
-                                            .actionType();
-        doReturn(CheckExistenceActionDetailsEntity.class).when(variant)
-                                                         .detailsType();
+        doReturn(CheckExistenceAction.class).when(variant).actionType();
+        doReturn(CheckExistenceActionDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -276,10 +274,8 @@ class ActionEntityMapperTest {
         CheckExistenceActionDetailsEntity details = new CheckExistenceActionDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(CheckExistenceAction.class).when(variant)
-                                            .actionType();
-        doReturn(CheckExistenceActionDetailsEntity.class).when(variant)
-                                                         .detailsType();
+        doReturn(CheckExistenceAction.class).when(variant).actionType();
+        doReturn(CheckExistenceActionDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -294,10 +290,8 @@ class ActionEntityMapperTest {
         SelectAction action = mock(SelectAction.class);
         SelectionDetailsEntity details = new SelectionDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(SelectAction.class).when(variant)
-                                    .actionType();
-        doReturn(SelectionDetailsEntity.class).when(variant)
-                                              .detailsType();
+        doReturn(SelectAction.class).when(variant).actionType();
+        doReturn(SelectionDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -313,10 +307,8 @@ class ActionEntityMapperTest {
         SelectionDetailsEntity details = new SelectionDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(SelectAction.class).when(variant)
-                                    .actionType();
-        doReturn(SelectionDetailsEntity.class).when(variant)
-                                              .detailsType();
+        doReturn(SelectAction.class).when(variant).actionType();
+        doReturn(SelectionDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -331,10 +323,8 @@ class ActionEntityMapperTest {
         TextCheckAction action = mock(TextCheckAction.class);
         TextCheckDetailsEntity details = new TextCheckDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(TextCheckAction.class).when(variant)
-                                       .actionType();
-        doReturn(TextCheckDetailsEntity.class).when(variant)
-                                              .detailsType();
+        doReturn(TextCheckAction.class).when(variant).actionType();
+        doReturn(TextCheckDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -350,10 +340,8 @@ class ActionEntityMapperTest {
         TextCheckDetailsEntity details = new TextCheckDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(TextCheckAction.class).when(variant)
-                                       .actionType();
-        doReturn(TextCheckDetailsEntity.class).when(variant)
-                                              .detailsType();
+        doReturn(TextCheckAction.class).when(variant).actionType();
+        doReturn(TextCheckDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -368,10 +356,8 @@ class ActionEntityMapperTest {
         CheckCookieAction action = mock(CheckCookieAction.class);
         CookieSearchDetailsEntity details = new CookieSearchDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(CheckCookieAction.class).when(variant)
-                                         .actionType();
-        doReturn(CookieSearchDetailsEntity.class).when(variant)
-                                                 .detailsType();
+        doReturn(CheckCookieAction.class).when(variant).actionType();
+        doReturn(CookieSearchDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -387,10 +373,8 @@ class ActionEntityMapperTest {
         CookieSearchDetailsEntity details = new CookieSearchDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(CheckCookieAction.class).when(variant)
-                                         .actionType();
-        doReturn(CookieSearchDetailsEntity.class).when(variant)
-                                                 .detailsType();
+        doReturn(CheckCookieAction.class).when(variant).actionType();
+        doReturn(CookieSearchDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -405,10 +389,8 @@ class ActionEntityMapperTest {
         CheckSessionStorageAction action = mock(CheckSessionStorageAction.class);
         SessionStorageSearchDetailsEntity details = new SessionStorageSearchDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(CheckSessionStorageAction.class).when(variant)
-                                                 .actionType();
-        doReturn(SessionStorageSearchDetailsEntity.class).when(variant)
-                                                         .detailsType();
+        doReturn(CheckSessionStorageAction.class).when(variant).actionType();
+        doReturn(SessionStorageSearchDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -424,10 +406,8 @@ class ActionEntityMapperTest {
         SessionStorageSearchDetailsEntity details = new SessionStorageSearchDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(CheckSessionStorageAction.class).when(variant)
-                                                 .actionType();
-        doReturn(SessionStorageSearchDetailsEntity.class).when(variant)
-                                                         .detailsType();
+        doReturn(CheckSessionStorageAction.class).when(variant).actionType();
+        doReturn(SessionStorageSearchDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -442,10 +422,8 @@ class ActionEntityMapperTest {
         CheckLocalStorageAction action = mock(CheckLocalStorageAction.class);
         LocalStorageSearchDetailsEntity details = new LocalStorageSearchDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(CheckLocalStorageAction.class).when(variant)
-                                               .actionType();
-        doReturn(LocalStorageSearchDetailsEntity.class).when(variant)
-                                                       .detailsType();
+        doReturn(CheckLocalStorageAction.class).when(variant).actionType();
+        doReturn(LocalStorageSearchDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -461,10 +439,8 @@ class ActionEntityMapperTest {
         LocalStorageSearchDetailsEntity details = new LocalStorageSearchDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(CheckLocalStorageAction.class).when(variant)
-                                               .actionType();
-        doReturn(LocalStorageSearchDetailsEntity.class).when(variant)
-                                                       .detailsType();
+        doReturn(CheckLocalStorageAction.class).when(variant).actionType();
+        doReturn(LocalStorageSearchDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -479,10 +455,8 @@ class ActionEntityMapperTest {
         SwitchWebsiteAction action = mock(SwitchWebsiteAction.class);
         SwitchWebsiteDetailsEntity details = new SwitchWebsiteDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(SwitchWebsiteAction.class).when(variant)
-                                           .actionType();
-        doReturn(SwitchWebsiteDetailsEntity.class).when(variant)
-                                                  .detailsType();
+        doReturn(SwitchWebsiteAction.class).when(variant).actionType();
+        doReturn(SwitchWebsiteDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -498,10 +472,8 @@ class ActionEntityMapperTest {
         SwitchWebsiteDetailsEntity details = new SwitchWebsiteDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(SwitchWebsiteAction.class).when(variant)
-                                           .actionType();
-        doReturn(SwitchWebsiteDetailsEntity.class).when(variant)
-                                                  .detailsType();
+        doReturn(SwitchWebsiteAction.class).when(variant).actionType();
+        doReturn(SwitchWebsiteDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -516,10 +488,8 @@ class ActionEntityMapperTest {
         ExplicitWaitAction action = mock(ExplicitWaitAction.class);
         ExplicitWaitDetailsEntity details = new ExplicitWaitDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(ExplicitWaitAction.class).when(variant)
-                                          .actionType();
-        doReturn(ExplicitWaitDetailsEntity.class).when(variant)
-                                                 .detailsType();
+        doReturn(ExplicitWaitAction.class).when(variant).actionType();
+        doReturn(ExplicitWaitDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -535,10 +505,8 @@ class ActionEntityMapperTest {
         ExplicitWaitDetailsEntity details = new ExplicitWaitDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(ExplicitWaitAction.class).when(variant)
-                                          .actionType();
-        doReturn(ExplicitWaitDetailsEntity.class).when(variant)
-                                                 .detailsType();
+        doReturn(ExplicitWaitAction.class).when(variant).actionType();
+        doReturn(ExplicitWaitDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -553,10 +521,8 @@ class ActionEntityMapperTest {
         ElementValueCheckAction action = mock(ElementValueCheckAction.class);
         ElementValueCheckDetailsEntity details = new ElementValueCheckDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(ElementValueCheckAction.class).when(variant)
-                                               .actionType();
-        doReturn(ElementValueCheckDetailsEntity.class).when(variant)
-                                                      .detailsType();
+        doReturn(ElementValueCheckAction.class).when(variant).actionType();
+        doReturn(ElementValueCheckDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -572,10 +538,8 @@ class ActionEntityMapperTest {
         ElementValueCheckDetailsEntity details = new ElementValueCheckDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(ElementValueCheckAction.class).when(variant)
-                                               .actionType();
-        doReturn(ElementValueCheckDetailsEntity.class).when(variant)
-                                                      .detailsType();
+        doReturn(ElementValueCheckAction.class).when(variant).actionType();
+        doReturn(ElementValueCheckDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -590,10 +554,8 @@ class ActionEntityMapperTest {
         CheckDownloadedFileAction action = mock(CheckDownloadedFileAction.class);
         DownloadedFileCheckDetailsEntity details = new DownloadedFileCheckDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(CheckDownloadedFileAction.class).when(variant)
-                                                 .actionType();
-        doReturn(DownloadedFileCheckDetailsEntity.class).when(variant)
-                                                        .detailsType();
+        doReturn(CheckDownloadedFileAction.class).when(variant).actionType();
+        doReturn(DownloadedFileCheckDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -609,10 +571,8 @@ class ActionEntityMapperTest {
         DownloadedFileCheckDetailsEntity details = new DownloadedFileCheckDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(CheckDownloadedFileAction.class).when(variant)
-                                                 .actionType();
-        doReturn(DownloadedFileCheckDetailsEntity.class).when(variant)
-                                                        .detailsType();
+        doReturn(CheckDownloadedFileAction.class).when(variant).actionType();
+        doReturn(DownloadedFileCheckDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -627,10 +587,8 @@ class ActionEntityMapperTest {
         CheckDownloadedDocumentTextAction action = mock(CheckDownloadedDocumentTextAction.class);
         DownloadedDocumentTextCheckDetailsEntity details = new DownloadedDocumentTextCheckDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(CheckDownloadedDocumentTextAction.class).when(variant)
-                                                         .actionType();
-        doReturn(DownloadedDocumentTextCheckDetailsEntity.class).when(variant)
-                                                                .detailsType();
+        doReturn(CheckDownloadedDocumentTextAction.class).when(variant).actionType();
+        doReturn(DownloadedDocumentTextCheckDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -646,10 +604,8 @@ class ActionEntityMapperTest {
         DownloadedDocumentTextCheckDetailsEntity details = new DownloadedDocumentTextCheckDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(CheckDownloadedDocumentTextAction.class).when(variant)
-                                                         .actionType();
-        doReturn(DownloadedDocumentTextCheckDetailsEntity.class).when(variant)
-                                                                .detailsType();
+        doReturn(CheckDownloadedDocumentTextAction.class).when(variant).actionType();
+        doReturn(DownloadedDocumentTextCheckDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -664,10 +620,8 @@ class ActionEntityMapperTest {
         MoveViewportAction action = mock(MoveViewportAction.class);
         ViewportMoveDetailsEntity details = new ViewportMoveDetailsEntity();
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(MoveViewportAction.class).when(variant)
-                                          .actionType();
-        doReturn(ViewportMoveDetailsEntity.class).when(variant)
-                                                 .detailsType();
+        doReturn(MoveViewportAction.class).when(variant).actionType();
+        doReturn(ViewportMoveDetailsEntity.class).when(variant).detailsType();
         when(variant.toEntity(action, 1L, 2L)).thenReturn(details);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 
@@ -683,10 +637,8 @@ class ActionEntityMapperTest {
         ViewportMoveDetailsEntity details = new ViewportMoveDetailsEntity();
         ActionEntity entity = new ActionEntity().setDetails(details);
         ActionEntityVariantMapper variant = mock(ActionEntityVariantMapper.class);
-        doReturn(MoveViewportAction.class).when(variant)
-                                          .actionType();
-        doReturn(ViewportMoveDetailsEntity.class).when(variant)
-                                                 .detailsType();
+        doReturn(MoveViewportAction.class).when(variant).actionType();
+        doReturn(ViewportMoveDetailsEntity.class).when(variant).detailsType();
         when(variant.fromEntity(any(ActionEntity.class), eq(details), any())).thenReturn(action);
         ActionEntityMapper mapper = new ActionEntityMapper(mock(PositionEntityMapper.class), List.of(variant));
 

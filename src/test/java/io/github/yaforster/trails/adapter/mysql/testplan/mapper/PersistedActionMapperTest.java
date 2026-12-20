@@ -1,14 +1,14 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail.ActionEntityMapper;
 import io.github.yaforster.trails.core.test.Action;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.when;
 
 class PersistedActionMapperTest {
 

@@ -2,13 +2,12 @@ package io.github.yaforster.trails.adapter.mysql.testplan.promotion;
 
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionDetailsEntity;
 import io.github.yaforster.trails.app.services.ElementDatabaseService;
-import org.springframework.stereotype.Component;
-
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.stereotype.Component;
 
 @Component
 public class ActionDetailsCopyService {
@@ -49,11 +48,10 @@ public class ActionDetailsCopyService {
             return Optional.of(exactVariant);
         }
         return variants.entrySet()
-                       .stream()
-                       .filter(entry -> entry.getKey()
-                                             .isAssignableFrom(detailsType))
-                       .map(Map.Entry::getValue)
-                       .findFirst();
+                .stream()
+                .filter(entry -> entry.getKey().isAssignableFrom(detailsType))
+                .map(Map.Entry::getValue)
+                .findFirst();
     }
 
     private static Map<Class<? extends ActionDetailsEntity>, ActionDetailsCopyVariant> indexVariants(

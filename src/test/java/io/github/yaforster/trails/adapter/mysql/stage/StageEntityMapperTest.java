@@ -1,14 +1,13 @@
 package io.github.yaforster.trails.adapter.mysql.stage;
 
-import io.github.yaforster.trails.core.definition.StageDefinition;
-import io.github.yaforster.trails.core.persisted.PersistedStage;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+
+import io.github.yaforster.trails.core.definition.StageDefinition;
+import io.github.yaforster.trails.core.persisted.PersistedStage;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class StageEntityMapperTest {
 

@@ -4,11 +4,14 @@ import io.github.yaforster.trails.app.services.ActionResultPersistence;
 import io.github.yaforster.trails.app.services.DownloadedFilePersistence;
 import io.github.yaforster.trails.app.services.TestPathResultPersistence;
 import io.github.yaforster.trails.app.services.TestSetResultPersistence;
-import io.github.yaforster.trails.core.test.*;
+import io.github.yaforster.trails.core.test.FileData;
+import io.github.yaforster.trails.core.test.Result;
+import io.github.yaforster.trails.core.test.TestCaseResult;
+import io.github.yaforster.trails.core.test.TestPathResult;
+import io.github.yaforster.trails.core.test.TestSetResult;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 @Component
 @AllArgsConstructor
@@ -37,8 +40,7 @@ public class TestRunResultWriter {
     }
 
     private void writePathResults(Long testSetResultId, TestCaseResult testCaseResult) {
-        if (testCaseResult == null || testCaseResult.results() == null || testCaseResult.results()
-                                                                                        .isEmpty()) {
+        if (testCaseResult == null || testCaseResult.results() == null || testCaseResult.results().isEmpty()) {
             return;
         }
 

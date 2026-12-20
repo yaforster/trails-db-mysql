@@ -1,5 +1,8 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail.field;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.PositionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.CoordinateClickDetailsEntity;
@@ -7,15 +10,11 @@ import io.github.yaforster.trails.adapter.mysql.testplan.mapper.PositionEntityMa
 import io.github.yaforster.trails.core.test.Position;
 import io.github.yaforster.trails.core.test.action.browser.CoordinateClickAction;
 import io.github.yaforster.trails.core.test.action.browser.ViewportCoordinates;
+import java.math.BigDecimal;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-
-import java.math.BigDecimal;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.when;
 
 class CoordinateClickDetailsMapperTest {
 
@@ -26,8 +25,8 @@ class CoordinateClickDetailsMapperTest {
     @DisplayName("To Entity maps Coordinates")
     void toEntity_mapsCoordinates() {
         CoordinateClickAction action = CoordinateClickAction.builder()
-                                                            .viewportCoordinates(new ViewportCoordinates(12, 34))
-                                                            .build();
+                .viewportCoordinates(new ViewportCoordinates(12, 34))
+                .build();
 
         CoordinateClickDetailsEntity entity = mapper.toEntity(action);
 
@@ -39,9 +38,9 @@ class CoordinateClickDetailsMapperTest {
     @DisplayName("From Entity maps Coordinates And Common Action Fields (viewport coordinates)")
     void fromEntity_mapsCoordinatesAndCommonActionFields_ViewportCoordinates() {
         ActionEntity entity = new ActionEntity().setId(7L)
-                                                .setLabel("coordinate")
-                                                .setNextActions(List.of(8L))
-                                                .setPosition(new PositionEntity());
+                .setLabel("coordinate")
+                .setNextActions(List.of(8L))
+                .setPosition(new PositionEntity());
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         when(positionMapper.fromEntity(entity.getPosition())).thenReturn(position);
 
@@ -53,9 +52,9 @@ class CoordinateClickDetailsMapperTest {
     @DisplayName("From Entity maps Coordinates And Common Action Fields (action id)")
     void fromEntity_mapsCoordinatesAndCommonActionFields_ActionID() {
         ActionEntity entity = new ActionEntity().setId(7L)
-                                                .setLabel("coordinate")
-                                                .setNextActions(List.of(8L))
-                                                .setPosition(new PositionEntity());
+                .setLabel("coordinate")
+                .setNextActions(List.of(8L))
+                .setPosition(new PositionEntity());
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         when(positionMapper.fromEntity(entity.getPosition())).thenReturn(position);
 
@@ -67,9 +66,9 @@ class CoordinateClickDetailsMapperTest {
     @DisplayName("From Entity maps Coordinates And Common Action Fields (label)")
     void fromEntity_mapsCoordinatesAndCommonActionFields_Label() {
         ActionEntity entity = new ActionEntity().setId(7L)
-                                                .setLabel("coordinate")
-                                                .setNextActions(List.of(8L))
-                                                .setPosition(new PositionEntity());
+                .setLabel("coordinate")
+                .setNextActions(List.of(8L))
+                .setPosition(new PositionEntity());
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         when(positionMapper.fromEntity(entity.getPosition())).thenReturn(position);
 
@@ -81,9 +80,9 @@ class CoordinateClickDetailsMapperTest {
     @DisplayName("From Entity maps Coordinates And Common Action Fields (next actions)")
     void fromEntity_mapsCoordinatesAndCommonActionFields_NextActions() {
         ActionEntity entity = new ActionEntity().setId(7L)
-                                                .setLabel("coordinate")
-                                                .setNextActions(List.of(8L))
-                                                .setPosition(new PositionEntity());
+                .setLabel("coordinate")
+                .setNextActions(List.of(8L))
+                .setPosition(new PositionEntity());
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         when(positionMapper.fromEntity(entity.getPosition())).thenReturn(position);
 
@@ -95,9 +94,9 @@ class CoordinateClickDetailsMapperTest {
     @DisplayName("From Entity maps Coordinates And Common Action Fields (position)")
     void fromEntity_mapsCoordinatesAndCommonActionFields_Position() {
         ActionEntity entity = new ActionEntity().setId(7L)
-                                                .setLabel("coordinate")
-                                                .setNextActions(List.of(8L))
-                                                .setPosition(new PositionEntity());
+                .setLabel("coordinate")
+                .setNextActions(List.of(8L))
+                .setPosition(new PositionEntity());
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         when(positionMapper.fromEntity(entity.getPosition())).thenReturn(position);
 

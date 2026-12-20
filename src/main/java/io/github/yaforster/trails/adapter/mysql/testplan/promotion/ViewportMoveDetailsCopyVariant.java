@@ -2,9 +2,8 @@ package io.github.yaforster.trails.adapter.mysql.testplan.promotion;
 
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionDetailsEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.ViewportMoveDetailsEntity;
-import org.springframework.stereotype.Component;
-
 import java.util.Optional;
+import org.springframework.stereotype.Component;
 
 @Component
 class ViewportMoveDetailsCopyVariant extends AbstractActionDetailsCopyVariant<ViewportMoveDetailsEntity> {

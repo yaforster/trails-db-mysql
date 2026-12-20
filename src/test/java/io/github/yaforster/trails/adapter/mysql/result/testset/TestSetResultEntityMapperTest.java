@@ -1,20 +1,19 @@
 package io.github.yaforster.trails.adapter.mysql.result.testset;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import io.github.yaforster.trails.core.persisted.PersistedTestSetResult;
 import io.github.yaforster.trails.core.test.Browser;
 import io.github.yaforster.trails.core.test.TestCaseResult;
 import io.github.yaforster.trails.core.test.TestSetResult;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class TestSetResultEntityMapperTest {
 
@@ -39,8 +38,7 @@ class TestSetResultEntityMapperTest {
 
         TestSetResultEntity entity = mapper.toEntity(5L, result);
 
-        assertNull(entity.getTestCaseResult()
-                         .getTestedInBrowser());
+        assertNull(entity.getTestCaseResult().getTestedInBrowser());
     }
 
     @Test
@@ -48,13 +46,13 @@ class TestSetResultEntityMapperTest {
     void toPersisted_ShouldMapAllFields_Id() {
         Timestamp timestamp = Timestamp.valueOf("2026-01-02 03:04:05");
         TestCaseResultEntity testCaseResult = new TestCaseResultEntity().setTimestamp(timestamp)
-                                                                        .setTestedInBrowser("FIREFOX");
+                .setTestedInBrowser("FIREFOX");
         TestSetResultEntity entity = new TestSetResultEntity().setId(1L)
-                                                              .setTestCaseResult(testCaseResult)
-                                                              .setTotalRunTime(120)
-                                                              .setTestRunId(200L)
-                                                              .setBrowser("CHROME")
-                                                              .setTestPlanLabel("plan-label");
+                .setTestCaseResult(testCaseResult)
+                .setTotalRunTime(120)
+                .setTestRunId(200L)
+                .setBrowser("CHROME")
+                .setTestPlanLabel("plan-label");
 
         PersistedTestSetResult result = mapper.toPersisted(entity, 10L, 20L, 30L);
         assertEquals(1L, result.id());
@@ -65,13 +63,13 @@ class TestSetResultEntityMapperTest {
     void toPersisted_ShouldMapAllFields_TestRunId() {
         Timestamp timestamp = Timestamp.valueOf("2026-01-02 03:04:05");
         TestCaseResultEntity testCaseResult = new TestCaseResultEntity().setTimestamp(timestamp)
-                                                                        .setTestedInBrowser("FIREFOX");
+                .setTestedInBrowser("FIREFOX");
         TestSetResultEntity entity = new TestSetResultEntity().setId(1L)
-                                                              .setTestCaseResult(testCaseResult)
-                                                              .setTotalRunTime(120)
-                                                              .setTestRunId(200L)
-                                                              .setBrowser("CHROME")
-                                                              .setTestPlanLabel("plan-label");
+                .setTestCaseResult(testCaseResult)
+                .setTotalRunTime(120)
+                .setTestRunId(200L)
+                .setBrowser("CHROME")
+                .setTestPlanLabel("plan-label");
 
         PersistedTestSetResult result = mapper.toPersisted(entity, 10L, 20L, 30L);
         assertEquals(30L, result.testRunId());
@@ -82,13 +80,13 @@ class TestSetResultEntityMapperTest {
     void toPersisted_ShouldMapAllFields_ApplicationId() {
         Timestamp timestamp = Timestamp.valueOf("2026-01-02 03:04:05");
         TestCaseResultEntity testCaseResult = new TestCaseResultEntity().setTimestamp(timestamp)
-                                                                        .setTestedInBrowser("FIREFOX");
+                .setTestedInBrowser("FIREFOX");
         TestSetResultEntity entity = new TestSetResultEntity().setId(1L)
-                                                              .setTestCaseResult(testCaseResult)
-                                                              .setTotalRunTime(120)
-                                                              .setTestRunId(200L)
-                                                              .setBrowser("CHROME")
-                                                              .setTestPlanLabel("plan-label");
+                .setTestCaseResult(testCaseResult)
+                .setTotalRunTime(120)
+                .setTestRunId(200L)
+                .setBrowser("CHROME")
+                .setTestPlanLabel("plan-label");
 
         PersistedTestSetResult result = mapper.toPersisted(entity, 10L, 20L, 30L);
         assertEquals(10L, result.applicationId());
@@ -99,13 +97,13 @@ class TestSetResultEntityMapperTest {
     void toPersisted_ShouldMapAllFields_StageId() {
         Timestamp timestamp = Timestamp.valueOf("2026-01-02 03:04:05");
         TestCaseResultEntity testCaseResult = new TestCaseResultEntity().setTimestamp(timestamp)
-                                                                        .setTestedInBrowser("FIREFOX");
+                .setTestedInBrowser("FIREFOX");
         TestSetResultEntity entity = new TestSetResultEntity().setId(1L)
-                                                              .setTestCaseResult(testCaseResult)
-                                                              .setTotalRunTime(120)
-                                                              .setTestRunId(200L)
-                                                              .setBrowser("CHROME")
-                                                              .setTestPlanLabel("plan-label");
+                .setTestCaseResult(testCaseResult)
+                .setTotalRunTime(120)
+                .setTestRunId(200L)
+                .setBrowser("CHROME")
+                .setTestPlanLabel("plan-label");
 
         PersistedTestSetResult result = mapper.toPersisted(entity, 10L, 20L, 30L);
         assertEquals(20L, result.stageId());
@@ -116,13 +114,13 @@ class TestSetResultEntityMapperTest {
     void toPersisted_ShouldMapAllFields_TotalRunTime() {
         Timestamp timestamp = Timestamp.valueOf("2026-01-02 03:04:05");
         TestCaseResultEntity testCaseResult = new TestCaseResultEntity().setTimestamp(timestamp)
-                                                                        .setTestedInBrowser("FIREFOX");
+                .setTestedInBrowser("FIREFOX");
         TestSetResultEntity entity = new TestSetResultEntity().setId(1L)
-                                                              .setTestCaseResult(testCaseResult)
-                                                              .setTotalRunTime(120)
-                                                              .setTestRunId(200L)
-                                                              .setBrowser("CHROME")
-                                                              .setTestPlanLabel("plan-label");
+                .setTestCaseResult(testCaseResult)
+                .setTotalRunTime(120)
+                .setTestRunId(200L)
+                .setBrowser("CHROME")
+                .setTestPlanLabel("plan-label");
 
         PersistedTestSetResult result = mapper.toPersisted(entity, 10L, 20L, 30L);
         assertEquals(120, result.totalRunTime());
@@ -133,13 +131,13 @@ class TestSetResultEntityMapperTest {
     void toPersisted_ShouldMapAllFields_BrowserToRunIn() {
         Timestamp timestamp = Timestamp.valueOf("2026-01-02 03:04:05");
         TestCaseResultEntity testCaseResult = new TestCaseResultEntity().setTimestamp(timestamp)
-                                                                        .setTestedInBrowser("FIREFOX");
+                .setTestedInBrowser("FIREFOX");
         TestSetResultEntity entity = new TestSetResultEntity().setId(1L)
-                                                              .setTestCaseResult(testCaseResult)
-                                                              .setTotalRunTime(120)
-                                                              .setTestRunId(200L)
-                                                              .setBrowser("CHROME")
-                                                              .setTestPlanLabel("plan-label");
+                .setTestCaseResult(testCaseResult)
+                .setTotalRunTime(120)
+                .setTestRunId(200L)
+                .setBrowser("CHROME")
+                .setTestPlanLabel("plan-label");
 
         PersistedTestSetResult result = mapper.toPersisted(entity, 10L, 20L, 30L);
         assertEquals(Browser.CHROME, result.browserToRunIn());
@@ -150,13 +148,13 @@ class TestSetResultEntityMapperTest {
     void toPersisted_ShouldMapAllFields_TestPlanLabel() {
         Timestamp timestamp = Timestamp.valueOf("2026-01-02 03:04:05");
         TestCaseResultEntity testCaseResult = new TestCaseResultEntity().setTimestamp(timestamp)
-                                                                        .setTestedInBrowser("FIREFOX");
+                .setTestedInBrowser("FIREFOX");
         TestSetResultEntity entity = new TestSetResultEntity().setId(1L)
-                                                              .setTestCaseResult(testCaseResult)
-                                                              .setTotalRunTime(120)
-                                                              .setTestRunId(200L)
-                                                              .setBrowser("CHROME")
-                                                              .setTestPlanLabel("plan-label");
+                .setTestCaseResult(testCaseResult)
+                .setTotalRunTime(120)
+                .setTestRunId(200L)
+                .setBrowser("CHROME")
+                .setTestPlanLabel("plan-label");
 
         PersistedTestSetResult result = mapper.toPersisted(entity, 10L, 20L, 30L);
         assertEquals("plan-label", result.testPlanLabel());
@@ -167,18 +165,16 @@ class TestSetResultEntityMapperTest {
     void toPersisted_ShouldMapAllFields_TestCaseTimestamp() {
         Timestamp timestamp = Timestamp.valueOf("2026-01-02 03:04:05");
         TestCaseResultEntity testCaseResult = new TestCaseResultEntity().setTimestamp(timestamp)
-                                                                        .setTestedInBrowser("FIREFOX");
+                .setTestedInBrowser("FIREFOX");
         TestSetResultEntity entity = new TestSetResultEntity().setId(1L)
-                                                              .setTestCaseResult(testCaseResult)
-                                                              .setTotalRunTime(120)
-                                                              .setTestRunId(200L)
-                                                              .setBrowser("CHROME")
-                                                              .setTestPlanLabel("plan-label");
+                .setTestCaseResult(testCaseResult)
+                .setTotalRunTime(120)
+                .setTestRunId(200L)
+                .setBrowser("CHROME")
+                .setTestPlanLabel("plan-label");
 
         PersistedTestSetResult result = mapper.toPersisted(entity, 10L, 20L, 30L);
-        assertEquals(timestamp.toInstant()
-                              .atOffset(ZoneOffset.UTC),
-                result.testCaseTimestamp());
+        assertEquals(timestamp.toInstant().atOffset(ZoneOffset.UTC), result.testCaseTimestamp());
     }
 
     @Test
@@ -186,13 +182,13 @@ class TestSetResultEntityMapperTest {
     void toPersisted_ShouldMapAllFields_TestedInBrowser() {
         Timestamp timestamp = Timestamp.valueOf("2026-01-02 03:04:05");
         TestCaseResultEntity testCaseResult = new TestCaseResultEntity().setTimestamp(timestamp)
-                                                                        .setTestedInBrowser("FIREFOX");
+                .setTestedInBrowser("FIREFOX");
         TestSetResultEntity entity = new TestSetResultEntity().setId(1L)
-                                                              .setTestCaseResult(testCaseResult)
-                                                              .setTotalRunTime(120)
-                                                              .setTestRunId(200L)
-                                                              .setBrowser("CHROME")
-                                                              .setTestPlanLabel("plan-label");
+                .setTestCaseResult(testCaseResult)
+                .setTotalRunTime(120)
+                .setTestRunId(200L)
+                .setBrowser("CHROME")
+                .setTestPlanLabel("plan-label");
 
         PersistedTestSetResult result = mapper.toPersisted(entity, 10L, 20L, 30L);
         assertEquals(Browser.FIREFOX, result.testedInBrowser());
@@ -202,10 +198,10 @@ class TestSetResultEntityMapperTest {
     @DisplayName("To Persisted Should Fallback Tested In Browser To Browser To Run In When Test Case Result Is Missing")
     void toPersisted_ShouldFallbackTestedInBrowserToBrowserToRunIn_WhenTestCaseResultIsMissing() {
         TestSetResultEntity entity = new TestSetResultEntity().setId(2L)
-                                                              .setTestCaseResult(null)
-                                                              .setTotalRunTime(90)
-                                                              .setBrowser("EDGE")
-                                                              .setTestPlanLabel("plan");
+                .setTestCaseResult(null)
+                .setTotalRunTime(90)
+                .setBrowser("EDGE")
+                .setTestPlanLabel("plan");
 
         PersistedTestSetResult result = mapper.toPersisted(entity, 11L, 21L, 31L);
 
@@ -219,12 +215,12 @@ class TestSetResultEntityMapperTest {
     void toPersisted_ShouldFallbackTestedInBrowserToBrowserToRunIn_WhenTestCaseBrowserIsBlank() {
         Timestamp timestamp = Timestamp.valueOf("2026-05-06 07:08:09");
         TestCaseResultEntity testCaseResult = new TestCaseResultEntity().setTimestamp(timestamp)
-                                                                        .setTestedInBrowser(" ");
+                .setTestedInBrowser(" ");
         TestSetResultEntity entity = new TestSetResultEntity().setId(3L)
-                                                              .setTestCaseResult(testCaseResult)
-                                                              .setTotalRunTime(60)
-                                                              .setBrowser("FIREFOX")
-                                                              .setTestPlanLabel("plan");
+                .setTestCaseResult(testCaseResult)
+                .setTotalRunTime(60)
+                .setBrowser("FIREFOX")
+                .setTestPlanLabel("plan");
 
         PersistedTestSetResult result = mapper.toPersisted(entity, 12L, 22L, 32L);
 

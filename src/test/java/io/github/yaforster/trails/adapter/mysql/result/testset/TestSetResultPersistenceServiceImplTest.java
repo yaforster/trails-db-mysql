@@ -1,13 +1,13 @@
 package io.github.yaforster.trails.adapter.mysql.result.testset;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.app.services.TestSetResultPersistence;
 import io.github.yaforster.trails.core.test.TestSetResult;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.when;
 
 class TestSetResultPersistenceServiceImplTest {
 

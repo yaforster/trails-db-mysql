@@ -5,17 +5,16 @@ import io.github.yaforster.trails.app.services.ActionResultScreenshotQueryServic
 import io.github.yaforster.trails.app.services.TestPathResultQueryService;
 import io.github.yaforster.trails.core.persisted.PersistedActionResult;
 import io.github.yaforster.trails.core.persisted.PersistedArtifactFile;
-import lombok.AllArgsConstructor;
-import org.springframework.stereotype.Service;
-
-import java.util.List;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Service;
 
 @AllArgsConstructor
 @Service
@@ -33,15 +32,14 @@ public class ActionResultDatabaseServiceImpl implements ActionResultQueryService
 
     @Override
     public Optional<List<PersistedActionResult>> listActionResultChain(Long pathResultId) {
-        if (testPathResultQueryService.getPathResult(pathResultId)
-                                      .isEmpty()) {
+        if (testPathResultQueryService.getPathResult(pathResultId).isEmpty()) {
             return Optional.empty();
         }
-        List<PersistedActionResult> orderedResults = resultRepository.findByTestPathResultIdOrderByExecutionOrderAscIdAsc(
-                pathResultId)
-                                                                     .stream()
-                                                                     .map(persistedActionResultMapper::fromEntity)
-                                                                     .toList();
+        List<PersistedActionResult> orderedResults = resultRepository
+                .findByTestPathResultIdOrderByExecutionOrderAscIdAsc(pathResultId)
+                .stream()
+                .map(persistedActionResultMapper::fromEntity)
+                .toList();
         return Optional.of(orderedResults);
     }
 
@@ -49,40 +47,38 @@ public class ActionResultDatabaseServiceImpl implements ActionResultQueryService
     public Map<Long, List<PersistedActionResult>> listActionResultChains(ActionResultChains actionResultChains) {
         Map<Long, List<PersistedActionResult>> mutableResultsByPathId = new LinkedHashMap<>();
         actionResultChains.pathResultIds()
-                          .forEach(pathResultId -> mutableResultsByPathId.put(pathResultId, new ArrayList<>()));
+                .forEach(pathResultId -> mutableResultsByPathId.put(pathResultId, new ArrayList<>()));
         if (mutableResultsByPathId.isEmpty()) {
             return Map.of();
         }
-        resultRepository.findByTestPathResultIdInOrderByTestPathResultIdAscExecutionOrderAscIdAsc(
-                mutableResultsByPathId.keySet())
-                        .stream()
-                        .map(persistedActionResultMapper::fromEntity)
-                        .forEach(result -> mutableResultsByPathId.get(result.testPathResultId())
-                                                                 .add(result));
+        resultRepository
+                .findByTestPathResultIdInOrderByTestPathResultIdAscExecutionOrderAscIdAsc(
+                        mutableResultsByPathId.keySet())
+                .stream()
+                .map(persistedActionResultMapper::fromEntity)
+                .forEach(result -> mutableResultsByPathId.get(result.testPathResultId()).add(result));
         Map<Long, List<PersistedActionResult>> resultsByPathId = new LinkedHashMap<>();
-        mutableResultsByPathId.forEach(
-                (pathResultId, results) -> resultsByPathId.put(pathResultId, List.copyOf(results)));
+        mutableResultsByPathId
+                .forEach((pathResultId, results) -> resultsByPathId.put(pathResultId, List.copyOf(results)));
         return resultsByPathId;
     }
 
     @Override
     public Optional<PersistedArtifactFile> findInPath(PathActionScreenshot request) {
         return resultRepository.findByIdAndTestPathResultId(request.actionResultId(), request.pathResultId())
-                               .flatMap(resultEntity -> resultScreenshotRepository.findByResultId(resultEntity.getId()))
-                               .map(screenshotEntity -> toPersistedFile(request.actionResultId(), screenshotEntity));
+                .flatMap(resultEntity -> resultScreenshotRepository.findByResultId(resultEntity.getId()))
+                .map(screenshotEntity -> toPersistedFile(request.actionResultId(), screenshotEntity));
     }
 
     @Override
     public Map<Long, PersistedArtifactFile> findAll(ActionScreenshots request) {
-        if (request.actionResultIds()
-                   .isEmpty()) {
+        if (request.actionResultIds().isEmpty()) {
             return Map.of();
         }
         return resultScreenshotRepository.findByResultIdIn(request.actionResultIds())
-                                         .stream()
-                                         .map(screenshotEntity -> toPersistedFile(screenshotEntity.getResultId(),
-                                                 screenshotEntity))
-                                         .collect(Collectors.toMap(PersistedArtifactFile::id, Function.identity()));
+                .stream()
+                .map(screenshotEntity -> toPersistedFile(screenshotEntity.getResultId(), screenshotEntity))
+                .collect(Collectors.toMap(PersistedArtifactFile::id, Function.identity()));
     }
 
     private PersistedArtifactFile toPersistedFile(Long resultId, ResultScreenshotEntity screenshotEntity) {

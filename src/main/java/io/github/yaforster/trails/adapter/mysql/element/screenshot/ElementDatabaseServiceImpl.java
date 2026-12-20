@@ -12,15 +12,14 @@ import io.github.yaforster.trails.core.deletion.DeletionSuccess;
 import io.github.yaforster.trails.core.persisted.PersistedElement;
 import io.github.yaforster.trails.core.test.action.element.Locator;
 import jakarta.transaction.Transactional;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Consumer;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.function.Consumer;
-import java.util.Optional;
-import java.util.Set;
 
 @AllArgsConstructor
 @Service
@@ -42,11 +41,12 @@ public class ElementDatabaseServiceImpl implements ElementDatabaseService {
 
     @Override
     public Optional<PersistedElement> updateElement(ElementUpdate elementUpdate) {
-        return repository.findByIdAndApplicationIdAndStageIdAndRetiredFalse(elementUpdate.elementId(),
-                elementUpdate.applicationId(), elementUpdate.stageId())
-                         .map(entity -> elementEntityMapper.updateEntity(entity, elementUpdate.elementDefinition()))
-                         .map(repository::save)
-                         .map(elementEntityMapper::toPersisted);
+        return repository
+                .findByIdAndApplicationIdAndStageIdAndRetiredFalse(elementUpdate.elementId(),
+                        elementUpdate.applicationId(), elementUpdate.stageId())
+                .map(entity -> elementEntityMapper.updateEntity(entity, elementUpdate.elementDefinition()))
+                .map(repository::save)
+                .map(elementEntityMapper::toPersisted);
     }
 
     @Override
@@ -91,8 +91,7 @@ public class ElementDatabaseServiceImpl implements ElementDatabaseService {
     @Override
     @Transactional
     public Optional<PersistedElement> promoteElement(ElementPromotion elementPromotion) {
-        return promotionService.promote(elementPromotion)
-                               .map(elementEntityMapper::toPersisted);
+        return promotionService.promote(elementPromotion).map(elementEntityMapper::toPersisted);
     }
 
     @Override
@@ -118,8 +117,7 @@ public class ElementDatabaseServiceImpl implements ElementDatabaseService {
 
     @Override
     public Set<Long> findStageIdsWithElements(CandidateStages candidateStages) {
-        if (candidateStages.stageIds()
-                           .isEmpty()) {
+        if (candidateStages.stageIds().isEmpty()) {
             return Set.of();
         }
         return repository.findStageIdsWithActiveElements(candidateStages.applicationId(), candidateStages.stageIds());
@@ -144,8 +142,7 @@ public class ElementDatabaseServiceImpl implements ElementDatabaseService {
         if (elementToActOn.isEmpty()) {
             throw new EntityMissingException(ELEMENT_LOCATOR_NOT_FOUND);
         }
-        return elementToActOn.get()
-                             .getId();
+        return elementToActOn.get().getId();
     }
 
     @Override
@@ -163,12 +160,11 @@ public class ElementDatabaseServiceImpl implements ElementDatabaseService {
     @Override
     public Optional<Long> findPromotionTargetElementId(ElementPromotionTarget elementPromotionTarget) {
         return repository.findById(elementPromotionTarget.sourceElementId())
-                         .flatMap(
-                                 sourceElement -> repository.findByApplicationIdAndStageIdAndLocatorAndLocatorTypeAndTypeAndRetiredFalse(
-                                         elementPromotionTarget.applicationId(), elementPromotionTarget.targetStageId(),
-                                         sourceElement.getLocator(), sourceElement.getLocatorType(),
-                                         sourceElement.getType()))
-                         .map(ElementEntity::getId);
+                .flatMap(sourceElement -> repository
+                        .findByApplicationIdAndStageIdAndLocatorAndLocatorTypeAndTypeAndRetiredFalse(
+                                elementPromotionTarget.applicationId(), elementPromotionTarget.targetStageId(),
+                                sourceElement.getLocator(), sourceElement.getLocatorType(), sourceElement.getType()))
+                .map(ElementEntity::getId);
     }
 
 }

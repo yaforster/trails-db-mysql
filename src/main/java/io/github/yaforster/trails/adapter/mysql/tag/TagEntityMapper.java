@@ -18,13 +18,13 @@ public class TagEntityMapper {
 
     public TagEntity toEntity(TagDefinition definition) {
         return new TagEntity().setLabel(definition.normalizedValue())
-                              .setNormalizedLabel(definition.normalizedLabel())
-                              .setDescription(definition.description());
+                .setNormalizedLabel(definition.normalizedLabel())
+                .setDescription(definition.description());
     }
 
     public void update(TagEntity entity, TagDefinition definition) {
         entity.setLabel(definition.normalizedValue())
-              .setNormalizedLabel(definition.normalizedLabel())
-              .setDescription(definition.description());
+                .setNormalizedLabel(definition.normalizedLabel())
+                .setDescription(definition.description());
     }
 }

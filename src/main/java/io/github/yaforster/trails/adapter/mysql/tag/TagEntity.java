@@ -7,12 +7,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.sql.Types;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import org.hibernate.annotations.JdbcTypeCode;
-import java.sql.Types;
 
 @Entity
 @Table(name = "tag_entity", uniqueConstraints = @UniqueConstraint(name = "uq_tag_entity_normalized_label", columnNames = "normalized_label"))

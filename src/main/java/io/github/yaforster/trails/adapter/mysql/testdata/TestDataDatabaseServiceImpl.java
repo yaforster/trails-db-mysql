@@ -9,13 +9,12 @@ import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
 import io.github.yaforster.trails.core.deletion.DeletionFailure;
 import io.github.yaforster.trails.core.deletion.DeletionNotFound;
 import io.github.yaforster.trails.core.deletion.DeletionSuccess;
+import java.util.Optional;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Optional;
 
 @AllArgsConstructor
 @Service
@@ -35,12 +34,10 @@ public class TestDataDatabaseServiceImpl implements TestDataDatabaseService {
     @Override
     @Transactional
     public Optional<TestDataSet> updateTestData(TestDataUpdate testDataUpdate) {
-        return repository.findById(testDataUpdate.testDataId())
-                         .map(entity -> {
-                             mapper.updateEntity(entity, testDataUpdate.definition());
-                             return repository.save(entity);
-                         })
-                         .map(mapper::toDomain);
+        return repository.findById(testDataUpdate.testDataId()).map(entity -> {
+            mapper.updateEntity(entity, testDataUpdate.definition());
+            return repository.save(entity);
+        }).map(mapper::toDomain);
     }
 
     @Override
@@ -92,12 +89,11 @@ public class TestDataDatabaseServiceImpl implements TestDataDatabaseService {
     @Transactional(readOnly = true)
     public Optional<String> getValue(TestDataValue testDataValue) {
         return repository.findByIdAndRetiredFalse(testDataValue.testDataId())
-                         .flatMap(testDataSet -> testDataSet.getValues()
-                                                            .stream()
-                                                            .filter(value -> value.getKey()
-                                                                                  .equals(testDataValue.key()))
-                                                            .map(TestDataEntryEntity::getValue)
-                                                            .findFirst());
+                .flatMap(testDataSet -> testDataSet.getValues()
+                        .stream()
+                        .filter(value -> value.getKey().equals(testDataValue.key()))
+                        .map(TestDataEntryEntity::getValue)
+                        .findFirst());
     }
 
     private DatabaseDeletionResult setRetired(Long id, boolean retired) {

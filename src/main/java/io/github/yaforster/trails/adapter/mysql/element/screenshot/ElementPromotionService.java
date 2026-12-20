@@ -1,10 +1,9 @@
 package io.github.yaforster.trails.adapter.mysql.element.screenshot;
 
 import io.github.yaforster.trails.app.services.ElementDatabaseService.ElementPromotion;
+import java.util.Optional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.util.Optional;
 
 /** Copies an element and its screenshot within the caller's promotion transaction. */
 @Component
@@ -29,26 +28,25 @@ public class ElementPromotionService {
 
     private ElementEntity copyElement(ElementEntity source, Long targetStageId) {
         return new ElementEntity().setApplicationId(source.getApplicationId())
-                                  .setStageId(targetStageId)
-                                  .setLabel(source.getLabel())
-                                  .setLocator(source.getLocator())
-                                  .setLocatorType(source.getLocatorType())
-                                  .setType(source.getType())
-                                  .setRetired(false);
+                .setStageId(targetStageId)
+                .setLabel(source.getLabel())
+                .setLocator(source.getLocator())
+                .setLocatorType(source.getLocatorType())
+                .setType(source.getType())
+                .setRetired(false);
     }
 
     private void copyScreenshot(Long sourceElementId, Long targetElementId) {
         screenshotRepository.findByElementId(sourceElementId)
-                            .map(source -> copyScreenshotContent(source, targetElementId))
-                            .ifPresent(screenshotRepository::save);
+                .map(source -> copyScreenshotContent(source, targetElementId))
+                .ifPresent(screenshotRepository::save);
     }
 
     private ElementScreenshotEntity copyScreenshotContent(ElementScreenshotEntity source, Long targetElementId) {
-        byte[] copiedContent = source.getContent()
-                                     .clone();
+        byte[] copiedContent = source.getContent().clone();
         return new ElementScreenshotEntity().setElementId(targetElementId)
-                                            .setFileName(source.getFileName())
-                                            .setContentType(source.getContentType())
-                                            .setContent(copiedContent);
+                .setFileName(source.getFileName())
+                .setContentType(source.getContentType())
+                .setContent(copiedContent);
     }
 }

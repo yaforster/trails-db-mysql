@@ -1,5 +1,8 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionDetailsEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.ClickActionDetailsEntity;
@@ -10,14 +13,10 @@ import io.github.yaforster.trails.core.test.Action;
 import io.github.yaforster.trails.core.test.action.element.ClickAction;
 import io.github.yaforster.trails.core.test.action.element.TypingAction;
 import io.github.yaforster.trails.core.test.action.value.ValueComputationInstruction;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 import java.util.function.UnaryOperator;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ActionEntityMapperRegistryTest {
 
@@ -75,9 +74,7 @@ class ActionEntityMapperRegistryTest {
         List<ActionEntityVariantMapper> variants = List.of(first, second);
 
         assertThatThrownBy(() -> new ActionEntityMapperRegistry(variants)).isInstanceOf(IllegalStateException.class)
-                                                                          .hasMessage(
-                                                                                  "Multiple action entity mappers registered for action type "
-                                                                                          + ClickAction.class.getName());
+                .hasMessage("Multiple action entity mappers registered for action type " + ClickAction.class.getName());
     }
 
     @Test
@@ -88,9 +85,8 @@ class ActionEntityMapperRegistryTest {
         List<ActionEntityVariantMapper> variants = List.of(first, second);
 
         assertThatThrownBy(() -> new ActionEntityMapperRegistry(variants)).isInstanceOf(IllegalStateException.class)
-                                                                          .hasMessage(
-                                                                                  "Multiple action entity mappers registered for details type "
-                                                                                          + ClickActionDetailsEntity.class.getName());
+                .hasMessage("Multiple action entity mappers registered for details type "
+                        + ClickActionDetailsEntity.class.getName());
     }
 
     @Test
@@ -99,8 +95,7 @@ class ActionEntityMapperRegistryTest {
         ActionEntityMapperRegistry registry = new ActionEntityMapperRegistry(List.of());
 
         assertThatThrownBy(() -> registry.forAction(ClickAction.class)).isInstanceOf(MappingException.class)
-                                                                       .hasMessage("Unhandled action type: "
-                                                                               + ClickAction.class.getName());
+                .hasMessage("Unhandled action type: " + ClickAction.class.getName());
     }
 
     @Test
@@ -108,10 +103,9 @@ class ActionEntityMapperRegistryTest {
     void shouldRejectUnknownDetails_whenNoMapperMatches() {
         ActionEntityMapperRegistry registry = new ActionEntityMapperRegistry(List.of());
 
-        assertThatThrownBy(() -> registry.forDetails(
-                ClickActionDetailsEntity.class)).isInstanceOf(MappingException.class)
-                                                .hasMessage("Unhandled ActionDetailsEntity type: "
-                                                        + ClickActionDetailsEntity.class.getName());
+        assertThatThrownBy(() -> registry.forDetails(ClickActionDetailsEntity.class))
+                .isInstanceOf(MappingException.class)
+                .hasMessage("Unhandled ActionDetailsEntity type: " + ClickActionDetailsEntity.class.getName());
     }
 
     private static class ClickDetailsProxy extends ClickActionDetailsEntity {}

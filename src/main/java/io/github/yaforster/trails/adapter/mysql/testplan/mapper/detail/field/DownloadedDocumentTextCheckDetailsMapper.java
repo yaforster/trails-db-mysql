@@ -1,9 +1,9 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail.field;
 
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
-import io.github.yaforster.trails.core.test.Position;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.DownloadedDocumentTextCheckDetailsEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.mapper.PositionEntityMapper;
+import io.github.yaforster.trails.core.test.Position;
 import io.github.yaforster.trails.core.test.action.document.CheckDownloadedDocumentTextAction;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -24,14 +24,14 @@ public class DownloadedDocumentTextCheckDetailsMapper {
         boolean caseSensitive = Boolean.TRUE.equals(details.getCaseSensitive());
         Position position = positionMapper.fromEntity(entity.getPosition());
         return CheckDownloadedDocumentTextAction.builder()
-                                                .actionID(entity.getId())
-                                                .label(entity.getLabel())
-                                                .nextActions(entity.getNextActions())
-                                                .fileName(details.getFileName())
-                                                .expectedText(details.getExpectedText())
-                                                .caseSensitive(caseSensitive)
-                                                .position(position)
-                                                .build();
+                .actionID(entity.getId())
+                .label(entity.getLabel())
+                .nextActions(entity.getNextActions())
+                .fileName(details.getFileName())
+                .expectedText(details.getExpectedText())
+                .caseSensitive(caseSensitive)
+                .position(position)
+                .build();
     }
 
 }

@@ -1,16 +1,15 @@
 package io.github.yaforster.trails.adapter.mysql.result.action;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.assertj.core.api.Assertions.assertThat;
 
 class ResultScreenshotFactoryTest {
 
@@ -29,8 +28,7 @@ class ResultScreenshotFactoryTest {
     void shouldRetainResultId_whenDataUriIsValid() {
         ResultScreenshotFactory factory = new ResultScreenshotFactory();
 
-        ResultScreenshotEntity result = factory.fromBase64(7L, "data:image/png;base64,AQID")
-                                               .orElseThrow();
+        ResultScreenshotEntity result = factory.fromBase64(7L, "data:image/png;base64,AQID").orElseThrow();
 
         assertThat(result.getResultId()).isEqualTo(7L);
     }
@@ -40,8 +38,7 @@ class ResultScreenshotFactoryTest {
     void shouldRetainContentType_whenDataUriIsValid() {
         ResultScreenshotFactory factory = new ResultScreenshotFactory();
 
-        ResultScreenshotEntity result = factory.fromBase64(7L, "data:image/png;base64,AQID")
-                                               .orElseThrow();
+        ResultScreenshotEntity result = factory.fromBase64(7L, "data:image/png;base64,AQID").orElseThrow();
 
         assertThat(result.getContentType()).isEqualTo("image/png");
     }
@@ -51,8 +48,7 @@ class ResultScreenshotFactoryTest {
     void shouldNameScreenshot_whenDataUriIsValid() {
         ResultScreenshotFactory factory = new ResultScreenshotFactory();
 
-        ResultScreenshotEntity result = factory.fromBase64(7L, "data:image/png;base64,AQID")
-                                               .orElseThrow();
+        ResultScreenshotEntity result = factory.fromBase64(7L, "data:image/png;base64,AQID").orElseThrow();
 
         assertThat(result.getFileName()).isEqualTo("action-result-7.png");
     }
@@ -62,8 +58,7 @@ class ResultScreenshotFactoryTest {
     void shouldDecodeScreenshotBytes_whenDataUriIsValid() {
         ResultScreenshotFactory factory = new ResultScreenshotFactory();
 
-        ResultScreenshotEntity result = factory.fromBase64(7L, "data:image/png;base64,AQID")
-                                               .orElseThrow();
+        ResultScreenshotEntity result = factory.fromBase64(7L, "data:image/png;base64,AQID").orElseThrow();
 
         assertThat(result.getContent()).containsExactly(new byte[]{1, 2, 3});
     }
@@ -97,13 +92,12 @@ class ResultScreenshotFactoryTest {
         ResultScreenshotFactory factory = new ResultScreenshotFactory();
         String encoded = "data:" + contentType + ";base64,AQID";
 
-        ResultScreenshotEntity result = factory.fromBase64(7L, encoded)
-                                               .orElseThrow();
+        ResultScreenshotEntity result = factory.fromBase64(7L, encoded).orElseThrow();
 
         assertThat(result)
-                          .extracting(ResultScreenshotEntity::getResultId, ResultScreenshotEntity::getContentType,
-                                  ResultScreenshotEntity::getFileName)
-                          .containsExactly(7L, contentType, "action-result-7" + extension);
+                .extracting(ResultScreenshotEntity::getResultId, ResultScreenshotEntity::getContentType,
+                        ResultScreenshotEntity::getFileName)
+                .containsExactly(7L, contentType, "action-result-7" + extension);
     }
 
     @ParameterizedTest
@@ -112,11 +106,10 @@ class ResultScreenshotFactoryTest {
     void shouldDefaultToPng_whenMimeTypeIsAbsent(String encoded) {
         ResultScreenshotFactory factory = new ResultScreenshotFactory();
 
-        ResultScreenshotEntity result = factory.fromBase64(7L, encoded)
-                                               .orElseThrow();
+        ResultScreenshotEntity result = factory.fromBase64(7L, encoded).orElseThrow();
 
         assertThat(result).extracting(ResultScreenshotEntity::getContentType, ResultScreenshotEntity::getFileName)
-                          .containsExactly("image/png", "action-result-7.png");
+                .containsExactly("image/png", "action-result-7.png");
     }
 
 }

@@ -1,14 +1,20 @@
 package io.github.yaforster.trails.adapter.mysql.testdata;
 
-import jakarta.persistence.*;
-import lombok.Data;
-import lombok.experimental.Accessors;
-import org.hibernate.annotations.JdbcTypeCode;
-
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PrePersist;
 import java.sql.Types;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.Data;
+import lombok.experimental.Accessors;
+import org.hibernate.annotations.JdbcTypeCode;
 
 @Entity
 @Data

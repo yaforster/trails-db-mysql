@@ -64,11 +64,10 @@ final class ActionEntityMapperRegistry {
         }
         // Runtime subclasses (including persistence proxies) use their registered base type.
         return indexedMappers.entrySet()
-                             .stream()
-                             .filter(entry -> entry.getKey()
-                                                   .isAssignableFrom(type))
-                             .map(Map.Entry::getValue)
-                             .findFirst()
-                             .orElseThrow(() -> new MappingException(errorMessage));
+                .stream()
+                .filter(entry -> entry.getKey().isAssignableFrom(type))
+                .map(Map.Entry::getValue)
+                .findFirst()
+                .orElseThrow(() -> new MappingException(errorMessage));
     }
 }

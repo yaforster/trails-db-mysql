@@ -1,12 +1,12 @@
 package io.github.yaforster.trails.adapter.mysql.testplan;
 
 import io.github.yaforster.trails.adapter.mysql.SpringPageMapper;
+import io.github.yaforster.trails.adapter.mysql.tag.TagEntity;
+import io.github.yaforster.trails.adapter.mysql.tag.TagRepository;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.TestPlanEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.mapper.TestPlanEntityMapper;
 import io.github.yaforster.trails.adapter.mysql.testplan.repo.ActionRepository;
 import io.github.yaforster.trails.adapter.mysql.testplan.repo.TestPlanRepository;
-import io.github.yaforster.trails.adapter.mysql.tag.TagEntity;
-import io.github.yaforster.trails.adapter.mysql.tag.TagRepository;
 import io.github.yaforster.trails.app.services.TestDataValueResolutionService;
 import io.github.yaforster.trails.app.services.TestPlanDatabaseService;
 import io.github.yaforster.trails.core.PagedResult;
@@ -18,16 +18,15 @@ import io.github.yaforster.trails.core.deletion.DeletionFailure;
 import io.github.yaforster.trails.core.deletion.DeletionNotFound;
 import io.github.yaforster.trails.core.deletion.DeletionSuccess;
 import io.github.yaforster.trails.core.persisted.PersistedTestPlan;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
@@ -112,10 +111,7 @@ public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
             return Optional.empty();
         }
         TestPlanEntity sourcePlan = source.get();
-        List<Long> sourceTagIds = sourcePlan.getTags()
-                                            .stream()
-                                            .map(TagEntity::getId)
-                                            .toList();
+        List<Long> sourceTagIds = sourcePlan.getTags().stream().map(TagEntity::getId).toList();
         Set<TagEntity> activeTags = resolveActiveTags(sourceTagIds);
         Optional<TestPlanCopy> copy = promotionService.copyToStage(sourcePlan, testPlanPromotion.targetStageId());
         if (copy.isEmpty()) {
@@ -159,8 +155,7 @@ public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
     public PagedResult<PersistedTestPlan> getTestPlans(TestPlanPage testPlanPage) {
         PageRequest pageable = PageRequest.of(testPlanPage.page(), testPlanPage.size());
         Page<TestPlanEntity> testPlans;
-        List<Long> tagIds = testPlanPage.tagFilter()
-                                        .tagIds();
+        List<Long> tagIds = testPlanPage.tagFilter().tagIds();
         if (!tagIds.isEmpty()) {
             testPlans = tagFilteredPlans.find(testPlanPage, pageable);
         } else if (testPlanPage.includeRetired()) {
@@ -182,32 +177,26 @@ public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
         if (plan.isEmpty()) {
             return Optional.empty();
         }
-        plan.get()
-            .setTags(resolveActiveTags(assignment.tagIds()));
+        plan.get().setTags(resolveActiveTags(assignment.tagIds()));
         TestPlanEntity storedPlan = testPlanRepository.save(plan.get());
         PersistedTestPlan persistedPlan = testPlanEntityMapper.mapEntityToPersistedTestPlan(storedPlan);
         return Optional.of(persistedPlan);
     }
 
     private Set<TagEntity> resolveActiveTags(List<Long> tagIds) {
-        if (tagIds.stream()
-                  .anyMatch(id -> id == null || id < 1)
-                || tagIds.stream()
-                         .distinct()
-                         .count() != tagIds.size()) {
+        if (tagIds.stream().anyMatch(id -> id == null || id < 1)
+                || tagIds.stream().distinct().count() != tagIds.size()) {
             throw new TagAssignmentException();
         }
         if (tagIds.isEmpty()) {
             return Set.of();
         }
         // Lock in ID order so assignment cannot race tag retirement and concurrent batches stay deadlock-safe.
-        List<Long> orderedTagIds = tagIds.stream()
-                                         .sorted()
-                                         .toList();
+        List<Long> orderedTagIds = tagIds.stream().sorted().toList();
         Set<TagEntity> activeTags = tagRepository.findAllByIdForUpdate(orderedTagIds)
-                                                 .stream()
-                                                 .filter(tag -> !tag.isRetired())
-                                                 .collect(Collectors.toSet());
+                .stream()
+                .filter(tag -> !tag.isRetired())
+                .collect(Collectors.toSet());
         if (activeTags.size() != tagIds.size()) {
             throw new TagAssignmentException();
         }
@@ -221,8 +210,7 @@ public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
 
     @Override
     public Set<Long> findTestPlanIdsWithActions(TestPlanActions testPlanActions) {
-        if (testPlanActions.testPlanIds()
-                           .isEmpty()) {
+        if (testPlanActions.testPlanIds().isEmpty()) {
             return Set.of();
         }
         return actionRepository.findTestPlanIdsWithActions(testPlanActions.applicationId(), testPlanActions.stageId(),

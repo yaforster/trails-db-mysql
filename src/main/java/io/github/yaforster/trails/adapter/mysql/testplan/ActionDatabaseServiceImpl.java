@@ -8,13 +8,12 @@ import io.github.yaforster.trails.adapter.mysql.testplan.repo.TestPlanRepository
 import io.github.yaforster.trails.app.services.ActionQueryService;
 import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.persisted.PersistedAction;
+import java.util.Optional;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @AllArgsConstructor
 @Service
@@ -26,9 +25,10 @@ public class ActionDatabaseServiceImpl implements ActionQueryService {
 
     @Override
     public Optional<PagedResult<PersistedAction>> listActions(ActionPage actionPage) {
-        boolean testPlanExists = testPlanRepository.findByApplicationIdAndStageIdAndIdAndRetiredFalse(
-                actionPage.applicationId(), actionPage.stageId(), actionPage.testPlanId())
-                                                   .isPresent();
+        boolean testPlanExists = testPlanRepository
+                .findByApplicationIdAndStageIdAndIdAndRetiredFalse(actionPage.applicationId(), actionPage.stageId(),
+                        actionPage.testPlanId())
+                .isPresent();
         if (!testPlanExists) {
             return Optional.empty();
         }

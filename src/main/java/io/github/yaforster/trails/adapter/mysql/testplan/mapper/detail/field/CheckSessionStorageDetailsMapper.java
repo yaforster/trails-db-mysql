@@ -1,17 +1,16 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail.field;
 
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
-import io.github.yaforster.trails.adapter.mysql.testplan.entity.instruction.ValueComputationInstructionEntity;
-import io.github.yaforster.trails.core.test.Position;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.SessionStorageSearchDetailsEntity;
+import io.github.yaforster.trails.adapter.mysql.testplan.entity.instruction.ValueComputationInstructionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.mapper.PositionEntityMapper;
 import io.github.yaforster.trails.adapter.mysql.testplan.mapper.ValueComputationInstructionEntityMapper;
+import io.github.yaforster.trails.core.test.Position;
 import io.github.yaforster.trails.core.test.action.browser.storage.CheckSessionStorageAction;
 import io.github.yaforster.trails.core.test.action.value.ValueComputationInstruction;
+import java.util.function.UnaryOperator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.util.function.UnaryOperator;
 
 @Component
 @RequiredArgsConstructor
@@ -35,13 +34,13 @@ public class CheckSessionStorageDetailsMapper {
         ValueComputationInstruction resolvedInstruction = instructionResolver.apply(instruction);
         Position position = positionMapper.fromEntity(entity.getPosition());
         return CheckSessionStorageAction.builder()
-                                        .actionID(entity.getId())
-                                        .label(entity.getLabel())
-                                        .nextActions(entity.getNextActions())
-                                        .sessionStorageItemKey(details.getStorageKey())
-                                        .computationInstruction(resolvedInstruction)
-                                        .position(position)
-                                        .build();
+                .actionID(entity.getId())
+                .label(entity.getLabel())
+                .nextActions(entity.getNextActions())
+                .sessionStorageItemKey(details.getStorageKey())
+                .computationInstruction(resolvedInstruction)
+                .position(position)
+                .build();
     }
 
 }

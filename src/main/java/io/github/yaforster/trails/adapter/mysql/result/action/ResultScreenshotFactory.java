@@ -1,9 +1,8 @@
 package io.github.yaforster.trails.adapter.mysql.result.action;
 
-import org.springframework.stereotype.Component;
-
 import java.util.Base64;
 import java.util.Optional;
+import org.springframework.stereotype.Component;
 
 @Component
 public class ResultScreenshotFactory {
@@ -16,9 +15,9 @@ public class ResultScreenshotFactory {
         String extension = fileExtensionFor(screenshotPayload.contentType());
         String fileName = "action-result-" + resultId + extension;
         return new ResultScreenshotEntity().setResultId(resultId)
-                                           .setFileName(fileName)
-                                           .setContentType(screenshotPayload.contentType())
-                                           .setContent(screenshotPayload.content());
+                .setFileName(fileName)
+                .setContentType(screenshotPayload.contentType())
+                .setContent(screenshotPayload.content());
     }
 
     private Optional<ScreenshotPayload> parseScreenshot(String base64Screenshot) {
@@ -52,8 +51,7 @@ public class ResultScreenshotFactory {
 
     private Optional<ScreenshotPayload> decodeContent(EncodedScreenshot screenshot) {
         try {
-            byte[] decoded = Base64.getDecoder()
-                                   .decode(screenshot.content());
+            byte[] decoded = Base64.getDecoder().decode(screenshot.content());
             if (decoded.length == 0) {
                 return Optional.empty();
             }

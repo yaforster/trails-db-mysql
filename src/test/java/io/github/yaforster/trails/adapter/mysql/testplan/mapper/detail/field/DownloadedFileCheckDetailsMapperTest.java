@@ -1,20 +1,19 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail.field;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.PositionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.DownloadedFileCheckDetailsEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.mapper.PositionEntityMapper;
 import io.github.yaforster.trails.core.test.Position;
 import io.github.yaforster.trails.core.test.action.download.CheckDownloadedFileAction;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class DownloadedFileCheckDetailsMapperTest {
 
@@ -24,9 +23,7 @@ class DownloadedFileCheckDetailsMapperTest {
     @Test
     @DisplayName("To Entity Should Map File Name")
     void toEntity_ShouldMapFileName() {
-        CheckDownloadedFileAction action = CheckDownloadedFileAction.builder()
-                                                                    .fileName("report.pdf")
-                                                                    .build();
+        CheckDownloadedFileAction action = CheckDownloadedFileAction.builder().fileName("report.pdf").build();
 
         DownloadedFileCheckDetailsEntity entity = mapper.toEntity(action);
 
@@ -39,9 +36,9 @@ class DownloadedFileCheckDetailsMapperTest {
         PositionEntity positionEntity = new PositionEntity();
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity entity = new ActionEntity().setId(1L)
-                                                .setLabel("download check")
-                                                .setNextActions(List.of(2L))
-                                                .setPosition(positionEntity);
+                .setLabel("download check")
+                .setNextActions(List.of(2L))
+                .setPosition(positionEntity);
         DownloadedFileCheckDetailsEntity details = new DownloadedFileCheckDetailsEntity("report.pdf");
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
 
@@ -55,9 +52,9 @@ class DownloadedFileCheckDetailsMapperTest {
         PositionEntity positionEntity = new PositionEntity();
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity entity = new ActionEntity().setId(1L)
-                                                .setLabel("download check")
-                                                .setNextActions(List.of(2L))
-                                                .setPosition(positionEntity);
+                .setLabel("download check")
+                .setNextActions(List.of(2L))
+                .setPosition(positionEntity);
         DownloadedFileCheckDetailsEntity details = new DownloadedFileCheckDetailsEntity("report.pdf");
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
 
@@ -71,9 +68,9 @@ class DownloadedFileCheckDetailsMapperTest {
         PositionEntity positionEntity = new PositionEntity();
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity entity = new ActionEntity().setId(1L)
-                                                .setLabel("download check")
-                                                .setNextActions(List.of(2L))
-                                                .setPosition(positionEntity);
+                .setLabel("download check")
+                .setNextActions(List.of(2L))
+                .setPosition(positionEntity);
         DownloadedFileCheckDetailsEntity details = new DownloadedFileCheckDetailsEntity("report.pdf");
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
 
@@ -87,9 +84,9 @@ class DownloadedFileCheckDetailsMapperTest {
         PositionEntity positionEntity = new PositionEntity();
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity entity = new ActionEntity().setId(1L)
-                                                .setLabel("download check")
-                                                .setNextActions(List.of(2L))
-                                                .setPosition(positionEntity);
+                .setLabel("download check")
+                .setNextActions(List.of(2L))
+                .setPosition(positionEntity);
         DownloadedFileCheckDetailsEntity details = new DownloadedFileCheckDetailsEntity("report.pdf");
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
 
@@ -103,9 +100,9 @@ class DownloadedFileCheckDetailsMapperTest {
         PositionEntity positionEntity = new PositionEntity();
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity entity = new ActionEntity().setId(1L)
-                                                .setLabel("download check")
-                                                .setNextActions(List.of(2L))
-                                                .setPosition(positionEntity);
+                .setLabel("download check")
+                .setNextActions(List.of(2L))
+                .setPosition(positionEntity);
         DownloadedFileCheckDetailsEntity details = new DownloadedFileCheckDetailsEntity("report.pdf");
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
 

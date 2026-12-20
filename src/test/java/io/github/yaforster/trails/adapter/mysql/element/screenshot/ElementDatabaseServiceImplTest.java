@@ -1,10 +1,19 @@
 package io.github.yaforster.trails.adapter.mysql.element.screenshot;
 
-import io.github.yaforster.trails.core.PagedResult;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
+import io.github.yaforster.trails.app.services.ElementDatabaseService;
 import io.github.yaforster.trails.core.EntityMissingException;
 import io.github.yaforster.trails.core.MappingException;
-import io.github.yaforster.trails.app.services.ElementDatabaseService;
+import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.data.ElementType;
 import io.github.yaforster.trails.core.definition.ElementDefinition;
 import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
@@ -14,22 +23,14 @@ import io.github.yaforster.trails.core.deletion.DeletionSuccess;
 import io.github.yaforster.trails.core.persisted.PersistedElement;
 import io.github.yaforster.trails.core.test.action.element.Locator;
 import io.github.yaforster.trails.core.test.action.element.LocatorType;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
 class ElementDatabaseServiceImplTest {
 
@@ -62,17 +63,15 @@ class ElementDatabaseServiceImplTest {
     void getElements_ShouldMapPage() {
         ElementEntity entity = new ElementEntity().setId(1L);
         PersistedElement persisted = Mockito.mock(PersistedElement.class);
-        when(repository.findAllByApplicationIdAndStageIdAndRetiredFalse(1L, 2L, PageRequest.of(0, 10))).thenReturn(
-                new PageImpl<>(List.of(entity), PageRequest.of(0, 10), 1));
+        when(repository.findAllByApplicationIdAndStageIdAndRetiredFalse(1L, 2L, PageRequest.of(0, 10)))
+                .thenReturn(new PageImpl<>(List.of(entity), PageRequest.of(0, 10), 1));
         when(elementEntityMapper.toPersisted(entity)).thenReturn(persisted);
 
-        PagedResult<PersistedElement> result = service.getElements(
-                new ElementDatabaseService.ElementPage(1L, 2L, 0, 10, false));
+        PagedResult<PersistedElement> result = service
+                .getElements(new ElementDatabaseService.ElementPage(1L, 2L, 0, 10, false));
 
-        assertEquals(1, result.getContent()
-                              .size());
-        assertEquals(persisted, result.getContent()
-                                      .getFirst());
+        assertEquals(1, result.getContent().size());
+        assertEquals(persisted, result.getContent().getFirst());
     }
 
     @Test
@@ -83,8 +82,8 @@ class ElementDatabaseServiceImplTest {
         when(repository.findByIdAndApplicationIdAndStageId(10L, 1L, 2L)).thenReturn(Optional.of(entity));
         when(elementEntityMapper.toPersisted(entity)).thenReturn(persisted);
 
-        Optional<PersistedElement> result = service.getElement(
-                new ElementDatabaseService.ElementDetails(1L, 2L, 10L, true));
+        Optional<PersistedElement> result = service
+                .getElement(new ElementDatabaseService.ElementDetails(1L, 2L, 10L, true));
 
         assertTrue(result.isPresent());
         assertEquals(persisted, result.get());
@@ -95,8 +94,8 @@ class ElementDatabaseServiceImplTest {
     void getElement_ShouldReturnEmpty_WhenNotFound() {
         when(repository.findByIdAndApplicationIdAndStageId(10L, 1L, 2L)).thenReturn(Optional.empty());
 
-        Optional<PersistedElement> result = service.getElement(
-                new ElementDatabaseService.ElementDetails(1L, 2L, 10L, true));
+        Optional<PersistedElement> result = service
+                .getElement(new ElementDatabaseService.ElementDetails(1L, 2L, 10L, true));
 
         assertTrue(result.isEmpty());
     }
@@ -130,8 +129,7 @@ class ElementDatabaseServiceImplTest {
     void deleteElement_ShouldReturnFailure_WhenRetireThrows() {
         ElementEntity entity = new ElementEntity().setId(10L);
         when(repository.findByIdAndApplicationIdAndStageId(10L, 1L, 2L)).thenReturn(Optional.of(entity));
-        doThrow(new RuntimeException("boom")).when(repository)
-                                             .save(entity);
+        doThrow(new RuntimeException("boom")).when(repository).save(entity);
 
         DatabaseDeletionResult result = service.deleteElement(new ElementDatabaseService.ElementReference(1L, 2L, 10L));
 
@@ -142,22 +140,22 @@ class ElementDatabaseServiceImplTest {
     @DisplayName("Promote Element Should Copy Active Element And Screenshot To Target Stage")
     void promoteElement_ShouldCopyActiveElementAndScreenshotToTargetStage() {
         ElementEntity source = new ElementEntity().setId(10L)
-                                                  .setApplicationId(1L)
-                                                  .setStageId(2L)
-                                                  .setLabel("Login")
-                                                  .setLocator("#login")
-                                                  .setLocatorType(LocatorType.CSS)
-                                                  .setType(ElementType.BUTTON);
+                .setApplicationId(1L)
+                .setStageId(2L)
+                .setLabel("Login")
+                .setLocator("#login")
+                .setLocatorType(LocatorType.CSS)
+                .setType(ElementType.BUTTON);
         ElementEntity stored = new ElementEntity().setId(20L)
-                                                  .setApplicationId(1L)
-                                                  .setStageId(3L)
-                                                  .setLabel("Login")
-                                                  .setLocator("#login")
-                                                  .setLocatorType(LocatorType.CSS)
-                                                  .setType(ElementType.BUTTON);
+                .setApplicationId(1L)
+                .setStageId(3L)
+                .setLabel("Login")
+                .setLocator("#login")
+                .setLocatorType(LocatorType.CSS)
+                .setType(ElementType.BUTTON);
         ElementScreenshotEntity screenshot = new ElementScreenshotEntity().setElementId(10L)
-                                                                          .setFileName("login.jpg")
-                                                                          .setContent(new byte[]{1, 2, 3});
+                .setFileName("login.jpg")
+                .setContent(new byte[]{1, 2, 3});
         PersistedElement persisted = new PersistedElement(20L, "Login", LocatorType.CSS, 1L, 3L, "#login",
                 ElementType.BUTTON);
         when(repository.findByIdAndApplicationIdAndStageIdAndRetiredFalse(10L, 1L, 2L)).thenReturn(Optional.of(source));
@@ -165,25 +163,17 @@ class ElementDatabaseServiceImplTest {
         when(screenshotRepository.findByElementId(10L)).thenReturn(Optional.of(screenshot));
         when(elementEntityMapper.toPersisted(stored)).thenReturn(persisted);
 
-        Optional<PersistedElement> result = service.promoteElement(
-                new ElementDatabaseService.ElementPromotion(1L, 2L, 10L, 3L));
+        Optional<PersistedElement> result = service
+                .promoteElement(new ElementDatabaseService.ElementPromotion(1L, 2L, 10L, 3L));
 
         assertTrue(result.isPresent());
         assertEquals(persisted, result.get());
-        verify(repository).save(Mockito.argThat(entity -> entity.getId() == null && entity.getApplicationId()
-                                                                                          .equals(1L)
-                && entity.getStageId()
-                         .equals(3L)
-                && entity.getLabel()
-                         .equals("Login")
-                && entity.getLocator()
-                         .equals("#login")
-                && entity.getLocatorType() == LocatorType.CSS && entity.getType() == ElementType.BUTTON
-                && !entity.isRetired()));
-        verify(screenshotRepository).save(Mockito.argThat(copy -> copy.getId() == null && copy.getElementId()
-                                                                                              .equals(20L)
-                && copy.getFileName()
-                       .equals("login.jpg")
+        verify(repository).save(Mockito.argThat(entity -> entity.getId() == null && entity.getApplicationId().equals(1L)
+                && entity.getStageId().equals(3L) && entity.getLabel().equals("Login")
+                && entity.getLocator().equals("#login") && entity.getLocatorType() == LocatorType.CSS
+                && entity.getType() == ElementType.BUTTON && !entity.isRetired()));
+        verify(screenshotRepository).save(Mockito.argThat(copy -> copy.getId() == null
+                && copy.getElementId().equals(20L) && copy.getFileName().equals("login.jpg")
                 && copy.getContent() != screenshot.getContent() && copy.getContent().length == 3));
     }
 
@@ -192,8 +182,8 @@ class ElementDatabaseServiceImplTest {
     void promoteElement_ShouldReturnEmpty_WhenSourceElementIsMissingOrRetired() {
         when(repository.findByIdAndApplicationIdAndStageIdAndRetiredFalse(10L, 1L, 2L)).thenReturn(Optional.empty());
 
-        Optional<PersistedElement> result = service.promoteElement(
-                new ElementDatabaseService.ElementPromotion(1L, 2L, 10L, 3L));
+        Optional<PersistedElement> result = service
+                .promoteElement(new ElementDatabaseService.ElementPromotion(1L, 2L, 10L, 3L));
 
         assertTrue(result.isEmpty());
     }
@@ -211,8 +201,8 @@ class ElementDatabaseServiceImplTest {
     void findStageIdsWithElements_ShouldDelegateToRepository() {
         when(repository.findStageIdsWithActiveElements(1L, List.of(2L, 3L))).thenReturn(Set.of(2L));
 
-        Set<Long> result = service.findStageIdsWithElements(
-                new ElementDatabaseService.CandidateStages(1L, List.of(2L, 3L)));
+        Set<Long> result = service
+                .findStageIdsWithElements(new ElementDatabaseService.CandidateStages(1L, List.of(2L, 3L)));
 
         assertEquals(Set.of(2L), result);
         verify(repository).findStageIdsWithActiveElements(1L, List.of(2L, 3L));
@@ -230,8 +220,8 @@ class ElementDatabaseServiceImplTest {
     @Test
     @DisplayName("Get Element ID By Locator With Stage Should Return ID When Found")
     void getElementIDByLocatorWithStage_ShouldReturnId_WhenFound() {
-        when(repository.findByApplicationIdAndStageIdAndLocatorAndRetiredFalse(1L, 2L, "#existing")).thenReturn(
-                Optional.of(new ElementEntity().setId(124L)));
+        when(repository.findByApplicationIdAndStageIdAndLocatorAndRetiredFalse(1L, 2L, "#existing"))
+                .thenReturn(Optional.of(new ElementEntity().setId(124L)));
 
         Long result = service.getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, "#existing"));
 
@@ -241,8 +231,8 @@ class ElementDatabaseServiceImplTest {
     @Test
     @DisplayName("Get Element ID By Locator With Stage Should Throw When Element Missing")
     void getElementIDByLocatorWithStage_ShouldThrow_WhenElementMissing() {
-        when(repository.findByApplicationIdAndStageIdAndLocatorAndRetiredFalse(1L, 2L, "#missing")).thenReturn(
-                Optional.empty());
+        when(repository.findByApplicationIdAndStageIdAndLocatorAndRetiredFalse(1L, 2L, "#missing"))
+                .thenReturn(Optional.empty());
 
         assertThrows(EntityMissingException.class,
                 () -> service.getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, "#missing")));
@@ -259,8 +249,7 @@ class ElementDatabaseServiceImplTest {
     @Test
     @DisplayName("Get Element Locator Should Return Locator When Element Exists")
     void getElementLocator_ShouldReturnLocator_WhenElementExists() {
-        ElementEntity entity = new ElementEntity().setLocatorType(LocatorType.XPATH)
-                                                  .setLocator("//div");
+        ElementEntity entity = new ElementEntity().setLocatorType(LocatorType.XPATH).setLocator("//div");
         when(repository.findById(5L)).thenReturn(Optional.of(entity));
 
         Locator locator = service.getElementLocator(5L);
@@ -273,15 +262,15 @@ class ElementDatabaseServiceImplTest {
     @DisplayName("Find Promotion Target Element ID Should Return Matching Active Target Element")
     void findPromotionTargetElementId_ShouldReturnMatchingActiveTargetElement() {
         ElementEntity sourceElement = new ElementEntity().setId(30L)
-                                                         .setLocator("#login")
-                                                         .setLocatorType(LocatorType.CSS)
-                                                         .setType(ElementType.BUTTON);
+                .setLocator("#login")
+                .setLocatorType(LocatorType.CSS)
+                .setType(ElementType.BUTTON);
         when(repository.findById(30L)).thenReturn(Optional.of(sourceElement));
         when(repository.findByApplicationIdAndStageIdAndLocatorAndLocatorTypeAndTypeAndRetiredFalse(1L, 3L, "#login",
                 LocatorType.CSS, ElementType.BUTTON)).thenReturn(Optional.of(new ElementEntity().setId(40L)));
 
-        Optional<Long> result = service.findPromotionTargetElementId(
-                new ElementDatabaseService.ElementPromotionTarget(1L, 30L, 3L));
+        Optional<Long> result = service
+                .findPromotionTargetElementId(new ElementDatabaseService.ElementPromotionTarget(1L, 30L, 3L));
 
         assertEquals(Optional.of(40L), result);
     }

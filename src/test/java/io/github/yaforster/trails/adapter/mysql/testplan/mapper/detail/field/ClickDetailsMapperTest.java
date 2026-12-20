@@ -1,5 +1,8 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail.field;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.PositionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.ClickActionDetailsEntity;
@@ -9,16 +12,11 @@ import io.github.yaforster.trails.core.test.Position;
 import io.github.yaforster.trails.core.test.action.element.ClickAction;
 import io.github.yaforster.trails.core.test.action.element.Locator;
 import io.github.yaforster.trails.core.test.action.element.LocatorType;
+import java.math.BigDecimal;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-
-import java.util.List;
-
-import java.math.BigDecimal;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.when;
 
 class ClickDetailsMapperTest {
 
@@ -32,8 +30,8 @@ class ClickDetailsMapperTest {
         ClickAction clickAction = Mockito.mock(ClickAction.class);
         Locator locatorForEntity = new Locator(LocatorType.CSS, "#target");
         when(clickAction.getLocatorForElementToActOn()).thenReturn(locatorForEntity);
-        when(elementDatabaseService.getElementIDByLocator(
-                new ElementDatabaseService.ElementLocator(1L, 2L, "#target"))).thenReturn(77L);
+        when(elementDatabaseService.getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, "#target")))
+                .thenReturn(77L);
 
         ClickActionDetailsEntity detailsEntity = mapper.toEntity(clickAction, 1L, 2L);
         assertEquals(77L, detailsEntity.getElementID());
@@ -49,16 +47,14 @@ class ClickDetailsMapperTest {
         ClickAction clickAction = Mockito.mock(ClickAction.class);
         Locator locatorForEntity = new Locator(LocatorType.CSS, "#target");
         when(clickAction.getLocatorForElementToActOn()).thenReturn(locatorForEntity);
-        when(elementDatabaseService.getElementIDByLocator(
-                new ElementDatabaseService.ElementLocator(1L, 2L, "#target"))).thenReturn(77L);
+        when(elementDatabaseService.getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, "#target")))
+                .thenReturn(77L);
 
         ClickActionDetailsEntity detailsEntity = mapper.toEntity(clickAction, 1L, 2L);
 
-        ActionEntity actionEntity = new ActionEntity().setId(10L)
-                                                      .setLabel("lbl")
-                                                      .setNextActions(List.of(2L, 3L));
+        ActionEntity actionEntity = new ActionEntity().setId(10L).setLabel("lbl").setNextActions(List.of(2L, 3L));
         PositionEntity positionEntity = new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
-                                                            .setYCoordinatePixels(BigDecimal.TEN);
+                .setYCoordinatePixels(BigDecimal.TEN);
         actionEntity.setPosition(positionEntity);
         Locator locatorFromEntity = new Locator(LocatorType.XPATH, "//button");
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
@@ -79,16 +75,14 @@ class ClickDetailsMapperTest {
         ClickAction clickAction = Mockito.mock(ClickAction.class);
         Locator locatorForEntity = new Locator(LocatorType.CSS, "#target");
         when(clickAction.getLocatorForElementToActOn()).thenReturn(locatorForEntity);
-        when(elementDatabaseService.getElementIDByLocator(
-                new ElementDatabaseService.ElementLocator(1L, 2L, "#target"))).thenReturn(77L);
+        when(elementDatabaseService.getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, "#target")))
+                .thenReturn(77L);
 
         ClickActionDetailsEntity detailsEntity = mapper.toEntity(clickAction, 1L, 2L);
 
-        ActionEntity actionEntity = new ActionEntity().setId(10L)
-                                                      .setLabel("lbl")
-                                                      .setNextActions(List.of(2L, 3L));
+        ActionEntity actionEntity = new ActionEntity().setId(10L).setLabel("lbl").setNextActions(List.of(2L, 3L));
         PositionEntity positionEntity = new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
-                                                            .setYCoordinatePixels(BigDecimal.TEN);
+                .setYCoordinatePixels(BigDecimal.TEN);
         actionEntity.setPosition(positionEntity);
         Locator locatorFromEntity = new Locator(LocatorType.XPATH, "//button");
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
@@ -109,16 +103,14 @@ class ClickDetailsMapperTest {
         ClickAction clickAction = Mockito.mock(ClickAction.class);
         Locator locatorForEntity = new Locator(LocatorType.CSS, "#target");
         when(clickAction.getLocatorForElementToActOn()).thenReturn(locatorForEntity);
-        when(elementDatabaseService.getElementIDByLocator(
-                new ElementDatabaseService.ElementLocator(1L, 2L, "#target"))).thenReturn(77L);
+        when(elementDatabaseService.getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, "#target")))
+                .thenReturn(77L);
 
         ClickActionDetailsEntity detailsEntity = mapper.toEntity(clickAction, 1L, 2L);
 
-        ActionEntity actionEntity = new ActionEntity().setId(10L)
-                                                      .setLabel("lbl")
-                                                      .setNextActions(List.of(2L, 3L));
+        ActionEntity actionEntity = new ActionEntity().setId(10L).setLabel("lbl").setNextActions(List.of(2L, 3L));
         PositionEntity positionEntity = new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
-                                                            .setYCoordinatePixels(BigDecimal.TEN);
+                .setYCoordinatePixels(BigDecimal.TEN);
         actionEntity.setPosition(positionEntity);
         Locator locatorFromEntity = new Locator(LocatorType.XPATH, "//button");
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
@@ -139,16 +131,14 @@ class ClickDetailsMapperTest {
         ClickAction clickAction = Mockito.mock(ClickAction.class);
         Locator locatorForEntity = new Locator(LocatorType.CSS, "#target");
         when(clickAction.getLocatorForElementToActOn()).thenReturn(locatorForEntity);
-        when(elementDatabaseService.getElementIDByLocator(
-                new ElementDatabaseService.ElementLocator(1L, 2L, "#target"))).thenReturn(77L);
+        when(elementDatabaseService.getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, "#target")))
+                .thenReturn(77L);
 
         ClickActionDetailsEntity detailsEntity = mapper.toEntity(clickAction, 1L, 2L);
 
-        ActionEntity actionEntity = new ActionEntity().setId(10L)
-                                                      .setLabel("lbl")
-                                                      .setNextActions(List.of(2L, 3L));
+        ActionEntity actionEntity = new ActionEntity().setId(10L).setLabel("lbl").setNextActions(List.of(2L, 3L));
         PositionEntity positionEntity = new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
-                                                            .setYCoordinatePixels(BigDecimal.TEN);
+                .setYCoordinatePixels(BigDecimal.TEN);
         actionEntity.setPosition(positionEntity);
         Locator locatorFromEntity = new Locator(LocatorType.XPATH, "//button");
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);
@@ -169,16 +159,14 @@ class ClickDetailsMapperTest {
         ClickAction clickAction = Mockito.mock(ClickAction.class);
         Locator locatorForEntity = new Locator(LocatorType.CSS, "#target");
         when(clickAction.getLocatorForElementToActOn()).thenReturn(locatorForEntity);
-        when(elementDatabaseService.getElementIDByLocator(
-                new ElementDatabaseService.ElementLocator(1L, 2L, "#target"))).thenReturn(77L);
+        when(elementDatabaseService.getElementIDByLocator(new ElementDatabaseService.ElementLocator(1L, 2L, "#target")))
+                .thenReturn(77L);
 
         ClickActionDetailsEntity detailsEntity = mapper.toEntity(clickAction, 1L, 2L);
 
-        ActionEntity actionEntity = new ActionEntity().setId(10L)
-                                                      .setLabel("lbl")
-                                                      .setNextActions(List.of(2L, 3L));
+        ActionEntity actionEntity = new ActionEntity().setId(10L).setLabel("lbl").setNextActions(List.of(2L, 3L));
         PositionEntity positionEntity = new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
-                                                            .setYCoordinatePixels(BigDecimal.TEN);
+                .setYCoordinatePixels(BigDecimal.TEN);
         actionEntity.setPosition(positionEntity);
         Locator locatorFromEntity = new Locator(LocatorType.XPATH, "//button");
         Position mappedPosition = new Position(BigDecimal.ONE, BigDecimal.TEN);

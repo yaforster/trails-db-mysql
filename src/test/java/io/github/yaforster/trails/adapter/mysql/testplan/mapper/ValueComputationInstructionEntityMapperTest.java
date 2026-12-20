@@ -1,5 +1,9 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.instruction.EnvInstructionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.instruction.FixedValueEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.instruction.RandomValueInstructionEntity;
@@ -7,17 +11,15 @@ import io.github.yaforster.trails.adapter.mysql.testplan.entity.instruction.Rela
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.instruction.TestDataValueInstructionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.instruction.TimeStampInstructionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.instruction.ValueComputationInstructionEntity;
-import io.github.yaforster.trails.adapter.mysql.testplan.entity.*;
-import io.github.yaforster.trails.core.test.action.browser.*;
-import io.github.yaforster.trails.core.test.action.download.*;
-import io.github.yaforster.trails.core.test.action.element.*;
-import io.github.yaforster.trails.core.test.action.browser.storage.*;
-import io.github.yaforster.trails.core.test.action.value.*;
-import io.github.yaforster.trails.core.test.action.browser.viewport.*;
+import io.github.yaforster.trails.core.test.action.value.EnvInstruction;
+import io.github.yaforster.trails.core.test.action.value.FixedValueInstruction;
+import io.github.yaforster.trails.core.test.action.value.RandomValueInstruction;
+import io.github.yaforster.trails.core.test.action.value.RelativeDateInstruction;
+import io.github.yaforster.trails.core.test.action.value.TestDataValueInstruction;
+import io.github.yaforster.trails.core.test.action.value.TimeStampInstruction;
+import io.github.yaforster.trails.core.test.action.value.ValueComputationInstruction;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class ValueComputationInstructionEntityMapperTest {
 

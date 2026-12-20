@@ -12,16 +12,15 @@ import io.github.yaforster.trails.core.persisted.PersistedTestRunHistory;
 import io.github.yaforster.trails.core.persisted.PersistedTestRunResult;
 import io.github.yaforster.trails.core.persisted.PersistedTestRunStatistics;
 import io.github.yaforster.trails.core.test.TestRunResult;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @AllArgsConstructor
 @Service
@@ -45,27 +44,21 @@ public class TestRunResultDatabaseServiceImpl implements TestRunResultDatabaseSe
 
     @Override
     public Optional<PersistedTestRunResult> getTestRunResult(TestRunReference testRunReference) {
-        return repository.findById(testRunReference.testRunId())
-                         .map(testRunResultEntityMapper::toPersisted);
+        return repository.findById(testRunReference.testRunId()).map(testRunResultEntityMapper::toPersisted);
     }
 
     @Override
     public Optional<PagedResult<PersistedTestRunResult>> listTestRuns(TestRunPage testRunPage) {
         StageDatabaseService.StageDetails stage = new StageDatabaseService.StageDetails(testRunPage.applicationId(),
                 testRunPage.stageId(), true);
-        if (stageDatabaseService.getStage(stage)
-                                .isEmpty()) {
+        if (stageDatabaseService.getStage(stage).isEmpty()) {
             return Optional.empty();
         }
         Pageable pageable = PageRequest.of(testRunPage.page(), testRunPage.size());
-        Page<TestRunResultEntity> pagedEntities = testRunPage.tagFilter()
-                                                             .tagIds()
-                                                             .isEmpty()
-                                                                     ? repository.findByApplicationIdAndStageIdOrderByIdDesc(
-                                                                             testRunPage.applicationId(),
-                                                                             testRunPage.stageId(), pageable)
-                                                                     : tagFilteredRuns.find(testRunPage,
-                                                                             (PageRequest) pageable);
+        Page<TestRunResultEntity> pagedEntities = testRunPage.tagFilter().tagIds().isEmpty()
+                ? repository.findByApplicationIdAndStageIdOrderByIdDesc(testRunPage.applicationId(),
+                        testRunPage.stageId(), pageable)
+                : tagFilteredRuns.find(testRunPage, (PageRequest) pageable);
         Page<PersistedTestRunResult> runs = pagedEntities.map(testRunResultEntityMapper::toPersisted);
         PagedResult<PersistedTestRunResult> result = SpringPageMapper.toPagedResult(runs);
         return Optional.of(result);
@@ -75,8 +68,7 @@ public class TestRunResultDatabaseServiceImpl implements TestRunResultDatabaseSe
     public Optional<PersistedTestRunStatistics> getTestRunStatistics(TestPlanStatistics testPlanStatistics) {
         PersistedTestPlanDetails testPlan = new PersistedTestPlanDetails(testPlanStatistics.applicationId(),
                 testPlanStatistics.stageId(), testPlanStatistics.testPlanId(), true);
-        if (testPlanDatabaseService.getPersistedTestPlan(testPlan)
-                                   .isEmpty()) {
+        if (testPlanDatabaseService.getPersistedTestPlan(testPlan).isEmpty()) {
             return Optional.empty();
         }
 
@@ -90,17 +82,17 @@ public class TestRunResultDatabaseServiceImpl implements TestRunResultDatabaseSe
     public Optional<PersistedTestRunHistory> getTestRunHistory(TestPlanHistory testPlanHistory) {
         PersistedTestPlanDetails testPlan = new PersistedTestPlanDetails(testPlanHistory.applicationId(),
                 testPlanHistory.stageId(), testPlanHistory.testPlanId(), true);
-        if (testPlanDatabaseService.getPersistedTestPlan(testPlan)
-                                   .isEmpty()) {
+        if (testPlanDatabaseService.getPersistedTestPlan(testPlan).isEmpty()) {
             return Optional.empty();
         }
 
         PersistedTestRunStatistics statistics = statisticsCalculator.calculate(testPlanHistory.applicationId(),
                 testPlanHistory.stageId(), testPlanHistory.testPlanId());
         Pageable pageable = PageRequest.of(testPlanHistory.page(), testPlanHistory.size());
-        Page<PersistedTestRunResult> runs = repository.findByApplicationIdAndStageIdAndTestPlanIdOrderByTimestampAscIdAsc(
-                testPlanHistory.applicationId(), testPlanHistory.stageId(), testPlanHistory.testPlanId(), pageable)
-                                                      .map(testRunResultEntityMapper::toPersisted);
+        Page<PersistedTestRunResult> runs = repository
+                .findByApplicationIdAndStageIdAndTestPlanIdOrderByTimestampAscIdAsc(testPlanHistory.applicationId(),
+                        testPlanHistory.stageId(), testPlanHistory.testPlanId(), pageable)
+                .map(testRunResultEntityMapper::toPersisted);
 
         PagedResult<PersistedTestRunResult> pagedRuns = SpringPageMapper.toPagedResult(runs);
         PersistedTestRunHistory history = new PersistedTestRunHistory(statistics.applicationId(), statistics.stageId(),
@@ -114,9 +106,7 @@ public class TestRunResultDatabaseServiceImpl implements TestRunResultDatabaseSe
     public PersistedTestRunResult storeTestRunResult(TestRunResult result) {
         TestRunResultEntity entity = testRunResultEntityMapper.toEntity(result);
         var tagIds = result.tagIds();
-        Set<TagEntity> runTags = tagRepository.findAllById(tagIds)
-                                              .stream()
-                                              .collect(Collectors.toSet());
+        Set<TagEntity> runTags = tagRepository.findAllById(tagIds).stream().collect(Collectors.toSet());
         if (runTags.size() != tagIds.size()) {
             throw new IllegalStateException("Accepted test-run tag snapshot refers to a missing tag.");
         }

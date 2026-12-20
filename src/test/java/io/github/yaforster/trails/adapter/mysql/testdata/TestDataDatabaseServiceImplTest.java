@@ -1,17 +1,16 @@
 package io.github.yaforster.trails.adapter.mysql.testdata;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.app.services.TestDataDatabaseService;
 import io.github.yaforster.trails.core.deletion.DeletionNotFound;
 import io.github.yaforster.trails.core.deletion.DeletionSuccess;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-
-import java.util.List;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.when;
 
 class TestDataDatabaseServiceImplTest {
 
@@ -19,9 +18,8 @@ class TestDataDatabaseServiceImplTest {
     @DisplayName("Get Value should Return Matching Value when Test Data Is Active")
     void getValue_shouldReturnMatchingValue_whenTestDataIsActive() {
         TestDataRepository repository = Mockito.mock(TestDataRepository.class);
-        TestDataSetEntity testDataSet = new TestDataSetEntity().setValues(
-                List.of(new TestDataEntryEntity().setKey("username")
-                                                 .setValue("alice")));
+        TestDataSetEntity testDataSet = new TestDataSetEntity()
+                .setValues(List.of(new TestDataEntryEntity().setKey("username").setValue("alice")));
         when(repository.findByIdAndRetiredFalse(4L)).thenReturn(Optional.of(testDataSet));
         TestDataDatabaseServiceImpl service = new TestDataDatabaseServiceImpl(repository,
                 Mockito.mock(TestDataEntityMapper.class));

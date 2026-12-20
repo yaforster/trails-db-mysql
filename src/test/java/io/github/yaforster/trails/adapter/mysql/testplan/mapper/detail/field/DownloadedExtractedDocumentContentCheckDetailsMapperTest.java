@@ -1,21 +1,20 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail.field;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.PositionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.DownloadedDocumentTextCheckDetailsEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.mapper.PositionEntityMapper;
 import io.github.yaforster.trails.core.test.Position;
 import io.github.yaforster.trails.core.test.action.document.CheckDownloadedDocumentTextAction;
+import java.math.BigDecimal;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-
-import java.math.BigDecimal;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.mockito.Mockito.when;
 
 class DownloadedExtractedDocumentContentCheckDetailsMapperTest {
 
@@ -27,10 +26,10 @@ class DownloadedExtractedDocumentContentCheckDetailsMapperTest {
     @DisplayName("To Entity Maps Fields")
     void toEntity_MapsFields() {
         CheckDownloadedDocumentTextAction action = CheckDownloadedDocumentTextAction.builder()
-                                                                                    .fileName("report.pdf")
-                                                                                    .expectedText("approved")
-                                                                                    .caseSensitive(true)
-                                                                                    .build();
+                .fileName("report.pdf")
+                .expectedText("approved")
+                .caseSensitive(true)
+                .build();
 
         DownloadedDocumentTextCheckDetailsEntity entity = mapper.toEntity(action);
 

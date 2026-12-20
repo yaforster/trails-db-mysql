@@ -1,13 +1,13 @@
 package io.github.yaforster.trails.adapter.mysql;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import io.github.yaforster.trails.sdk.composition.TrailsPersistenceRegistration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.TestPropertySource;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @TestPropertySource(properties = {
@@ -22,8 +22,7 @@ class TrailsMysqlAutoConfigurationTest {
     @Test
     @DisplayName("Should Register The Mysql Adapter Identifier")
     void shouldRegisterTheMysqlAdapterIdentifier() {
-        assertThat(persistenceRegistration.adapterId()
-                                          .value()).isEqualTo("mysql");
+        assertThat(persistenceRegistration.adapterId().value()).isEqualTo("mysql");
     }
 
     @Test

@@ -1,16 +1,17 @@
 package io.github.yaforster.trails.adapter.mysql.result.action;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import jakarta.persistence.EntityManager;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Transactional;
-import static org.assertj.core.api.Assertions.*;
 
 @SpringBootTest
 @TestPropertySource(properties = {
@@ -35,18 +36,16 @@ class ScreenshotInventoryTest {
         database.update(insertResult, 102L, 8L);
         database.update(insertResult, 103L, 7L);
         screenshots.save(new ResultScreenshotEntity().setResultId(101L)
-                                                     .setFileName("result.png")
-                                                     .setContentType("image/png")
-                                                     .setContent(new byte[]{1, 2, 3}));
+                .setFileName("result.png")
+                .setContentType("image/png")
+                .setContent(new byte[]{1, 2, 3}));
         screenshots.save(new ResultScreenshotEntity().setResultId(102L)
-                                                     .setFileName("result.png")
-                                                     .setContentType("image/png")
-                                                     .setContent(new byte[]{1, 2, 3}));
+                .setFileName("result.png")
+                .setContentType("image/png")
+                .setContent(new byte[]{1, 2, 3}));
         entities.flush();
         entities.clear();
-        Statistics statistics = entities.getEntityManagerFactory()
-                                        .unwrap(SessionFactory.class)
-                                        .getStatistics();
+        Statistics statistics = entities.getEntityManagerFactory().unwrap(SessionFactory.class).getStatistics();
         statistics.clear();
 
         assertThat(screenshots.findActionResultIdsInPath(7L)).containsExactly(101L);

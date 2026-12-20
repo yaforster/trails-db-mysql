@@ -1,25 +1,28 @@
 package io.github.yaforster.trails.adapter.mysql.result.run;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.app.services.ActionResultPersistence;
 import io.github.yaforster.trails.app.services.DownloadedFilePersistence;
 import io.github.yaforster.trails.app.services.TestPathResultPersistence;
 import io.github.yaforster.trails.app.services.TestSetResultPersistence;
 import io.github.yaforster.trails.core.test.Browser;
 import io.github.yaforster.trails.core.test.FileData;
-import io.github.yaforster.trails.core.test.result.Success;
 import io.github.yaforster.trails.core.test.TestCaseResult;
 import io.github.yaforster.trails.core.test.TestPathResult;
 import io.github.yaforster.trails.core.test.TestSetResult;
+import io.github.yaforster.trails.core.test.result.Success;
 import java.sql.Timestamp;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 class TestRunResultWriterTest {
 
@@ -31,16 +34,8 @@ class TestRunResultWriterTest {
         ActionResultPersistence actions = mock(ActionResultPersistence.class);
         DownloadedFilePersistence downloads = mock(DownloadedFilePersistence.class);
         TestRunResultWriter writer = new TestRunResultWriter(sets, paths, actions, downloads);
-        Success first = Success.builder()
-                               .actionID(10L)
-                               .label("first")
-                               .resultMessage("ok")
-                               .build();
-        Success second = Success.builder()
-                                .actionID(20L)
-                                .label("second")
-                                .resultMessage("ok")
-                                .build();
+        Success first = Success.builder().actionID(10L).label("first").resultMessage("ok").build();
+        Success second = Success.builder().actionID(20L).label("second").resultMessage("ok").build();
         TestPathResult firstPath = new TestPathResult(List.of(first, second), List.of());
         TestPathResult secondPath = new TestPathResult(List.of(second), List.of());
         Timestamp timestamp = Timestamp.valueOf("2026-01-01 00:00:00");
@@ -51,8 +46,8 @@ class TestRunResultWriterTest {
 
         writer.writeResults(99L, List.of(testSet));
 
-        ArgumentCaptor<ActionResultPersistence.ActionResult> storedActions = ArgumentCaptor.forClass(
-                ActionResultPersistence.ActionResult.class);
+        ArgumentCaptor<ActionResultPersistence.ActionResult> storedActions = ArgumentCaptor
+                .forClass(ActionResultPersistence.ActionResult.class);
         verify(actions, times(3)).store(storedActions.capture());
         assertThat(storedActions.getAllValues()).containsExactly(
                 new ActionResultPersistence.ActionResult(200L, 0, first),
@@ -78,8 +73,8 @@ class TestRunResultWriterTest {
 
         writer.writeResults(99L, List.of(firstSet, secondSet));
 
-        ArgumentCaptor<TestPathResultPersistence.NamedTestPath> storedPaths = ArgumentCaptor.forClass(
-                TestPathResultPersistence.NamedTestPath.class);
+        ArgumentCaptor<TestPathResultPersistence.NamedTestPath> storedPaths = ArgumentCaptor
+                .forClass(TestPathResultPersistence.NamedTestPath.class);
         verify(paths, times(3)).store(storedPaths.capture());
         assertThat(storedPaths.getAllValues()).containsExactly(
                 new TestPathResultPersistence.NamedTestPath(100L, "Path 1"),
@@ -107,8 +102,8 @@ class TestRunResultWriterTest {
 
         writer.writeResults(99L, List.of(testSet));
 
-        ArgumentCaptor<DownloadedFilePersistence.DownloadedFile> storedFiles = ArgumentCaptor.forClass(
-                DownloadedFilePersistence.DownloadedFile.class);
+        ArgumentCaptor<DownloadedFilePersistence.DownloadedFile> storedFiles = ArgumentCaptor
+                .forClass(DownloadedFilePersistence.DownloadedFile.class);
         verify(downloads, times(2)).store(storedFiles.capture());
         assertThat(storedFiles.getAllValues()).containsExactly(
                 new DownloadedFilePersistence.DownloadedFile(200L, firstFile),

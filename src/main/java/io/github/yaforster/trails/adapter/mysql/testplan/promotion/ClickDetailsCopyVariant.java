@@ -2,9 +2,8 @@ package io.github.yaforster.trails.adapter.mysql.testplan.promotion;
 
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionDetailsEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.ClickActionDetailsEntity;
-import org.springframework.stereotype.Component;
-
 import java.util.Optional;
+import org.springframework.stereotype.Component;
 
 @Component
 class ClickDetailsCopyVariant extends AbstractActionDetailsCopyVariant<ClickActionDetailsEntity> {
@@ -16,8 +15,7 @@ class ClickDetailsCopyVariant extends AbstractActionDetailsCopyVariant<ClickActi
     @Override
     protected Optional<ActionDetailsEntity> copyDetails(ClickActionDetailsEntity details,
             ActionDetailsCopyContext context) {
-        return context.targetElementId(details.getElementID())
-                      .map(ClickActionDetailsEntity::new);
+        return context.targetElementId(details.getElementID()).map(ClickActionDetailsEntity::new);
     }
 
 }

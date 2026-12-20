@@ -9,16 +9,15 @@ import io.github.yaforster.trails.core.user.UserProfile;
 import io.github.yaforster.trails.core.user.UserProfilePicture;
 import io.github.yaforster.trails.core.user.UserProfilePictureResource;
 import io.github.yaforster.trails.core.user.UserProfileUpdate;
+import java.time.OffsetDateTime;
+import java.util.Optional;
+import java.util.UUID;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.OffsetDateTime;
-import java.util.Optional;
-import java.util.UUID;
 
 @AllArgsConstructor
 @Service
@@ -43,14 +42,10 @@ public class UserProfileServiceImpl implements UserProfileService {
     }
 
     private void applyProfileUpdate(UserProfileEntity entity, UserProfileUpdate update) {
-        String firstName = update.firstName()
-                                 .orElse(null);
-        String lastName = update.lastName()
-                                .orElse(null);
-        String email = update.email()
-                             .orElse(null);
-        String phoneNumber = update.phoneNumber()
-                                   .orElse(null);
+        String firstName = update.firstName().orElse(null);
+        String lastName = update.lastName().orElse(null);
+        String email = update.email().orElse(null);
+        String phoneNumber = update.phoneNumber().orElse(null);
         entity.setFirstName(firstName);
         entity.setLastName(lastName);
         entity.setEmail(email);
@@ -61,8 +56,8 @@ public class UserProfileServiceImpl implements UserProfileService {
     @Transactional(readOnly = true)
     public Optional<UserProfilePicture> getProfilePicture(UUID userId) {
         return repository.findById(userId)
-                         .filter(entity -> entity.getProfilePictureContent() != null)
-                         .map(this::toProfilePicture);
+                .filter(entity -> entity.getProfilePictureContent() != null)
+                .map(this::toProfilePicture);
     }
 
     private UserProfilePicture toProfilePicture(UserProfileEntity entity) {
@@ -77,8 +72,7 @@ public class UserProfileServiceImpl implements UserProfileService {
         UserProfileEntity entity = getOrCreateEntity(pictureChange.userId());
         OffsetDateTime updatedAt = OffsetDateTime.now();
         TrailsScreenshotFile file = pictureChange.file();
-        String contentType = file.imageType()
-                                 .contentType();
+        String contentType = file.imageType().contentType();
         entity.setProfilePictureFileName(file.filename());
         entity.setProfilePictureContentType(contentType);
         entity.setProfilePictureContent(file.content());
@@ -101,8 +95,7 @@ public class UserProfileServiceImpl implements UserProfileService {
     @Override
     @Transactional
     public void deleteUserData(UUID userId) {
-        repository.findById(userId)
-                  .ifPresent(repository::delete);
+        repository.findById(userId).ifPresent(repository::delete);
     }
 
     @Override
@@ -115,8 +108,7 @@ public class UserProfileServiceImpl implements UserProfileService {
     }
 
     private UserProfileEntity getOrCreateEntity(UUID userId) {
-        return repository.findById(userId)
-                         .orElseGet(() -> createProfile(userId));
+        return repository.findById(userId).orElseGet(() -> createProfile(userId));
     }
 
     private UserProfileEntity createProfile(UUID userId) {

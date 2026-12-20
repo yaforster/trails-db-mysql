@@ -2,13 +2,12 @@ package io.github.yaforster.trails.adapter.mysql.testplan;
 
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.TestPlanEntity;
-import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
 
 @Component
 public class TestPlanActionReferenceResolver {
@@ -20,18 +19,17 @@ public class TestPlanActionReferenceResolver {
         // Next-action links arrive as definition reference IDs, but the database stores generated action IDs.
         Map<Long, Long> referenceIdToPersistedId = indexPersistedActionIds(storedEntity);
         storedEntity.getTestSteps()
-                    .forEach(action -> resolveActionReferences(storedEntity, action, referenceIdToPersistedId));
+                .forEach(action -> resolveActionReferences(storedEntity, action, referenceIdToPersistedId));
     }
 
     private Map<Long, Long> indexPersistedActionIds(TestPlanEntity storedEntity) {
         Map<Long, Long> referenceIdToPersistedId = new HashMap<>();
-        storedEntity.getTestSteps()
-                    .forEach(action -> {
-                        if (action.getActionId() == null) {
-                            throw new IllegalStateException(MISSING_ACTION_REFERENCE);
-                        }
-                        referenceIdToPersistedId.put(action.getActionId(), action.getId());
-                    });
+        storedEntity.getTestSteps().forEach(action -> {
+            if (action.getActionId() == null) {
+                throw new IllegalStateException(MISSING_ACTION_REFERENCE);
+            }
+            referenceIdToPersistedId.put(action.getActionId(), action.getId());
+        });
         return referenceIdToPersistedId;
     }
 
@@ -43,10 +41,9 @@ public class TestPlanActionReferenceResolver {
             return;
         }
         List<Long> persistedNextActionIds = action.getNextActions()
-                                                  .stream()
-                                                  .map(nextReferenceId -> resolveReference(referenceIdToPersistedId,
-                                                          nextReferenceId))
-                                                  .collect(Collectors.toCollection(ArrayList::new));
+                .stream()
+                .map(nextReferenceId -> resolveReference(referenceIdToPersistedId, nextReferenceId))
+                .collect(Collectors.toCollection(ArrayList::new));
         action.setNextActions(persistedNextActionIds);
     }
 

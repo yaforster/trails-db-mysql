@@ -24,11 +24,10 @@ public class TagFilteredTestPlanQuery {
     }
 
     public Page<TestPlanEntity> find(TestPlanPage filter, PageRequest pageRequest) {
-        String condition = filter.tagFilter()
-                                 .matchMode() == TagMatchMode.ALL
-                                         ? "(select count(distinct tag.id) from TestPlanEntity matched join matched.tags tag "
-                                                 + "where matched.id = plan.id and tag.id in :tagIds) = :tagCount"
-                                         : "plan.id in (" + MATCHED_PLANS + ")";
+        String condition = filter.tagFilter().matchMode() == TagMatchMode.ALL
+                ? "(select count(distinct tag.id) from TestPlanEntity matched join matched.tags tag "
+                        + "where matched.id = plan.id and tag.id in :tagIds) = :tagCount"
+                : "plan.id in (" + MATCHED_PLANS + ")";
         String scope = "plan.applicationId = :applicationId and plan.stageId = :stageId "
                 + "and (:includeRetired = true or plan.retired = false) and " + condition;
         List<TestPlanEntity> plans = selectPlans(scope, filter, pageRequest);
@@ -41,8 +40,8 @@ public class TagFilteredTestPlanQuery {
                 "select plan from TestPlanEntity plan where " + scope + " order by plan.id", TestPlanEntity.class);
         applyParameters(query, filter);
         return query.setFirstResult(Math.toIntExact(pageRequest.getOffset()))
-                    .setMaxResults(pageRequest.getPageSize())
-                    .getResultList();
+                .setMaxResults(pageRequest.getPageSize())
+                .getResultList();
     }
 
     private long countPlans(String scope, TestPlanPage filter) {
@@ -55,12 +54,11 @@ public class TagFilteredTestPlanQuery {
     private void applyParameters(TypedQuery<?> query, TestPlanPage filter) {
         TagFilter tagFilter = filter.tagFilter();
         query.setParameter("applicationId", filter.applicationId())
-             .setParameter("stageId", filter.stageId())
-             .setParameter("includeRetired", filter.includeRetired())
-             .setParameter("tagIds", tagFilter.tagIds());
+                .setParameter("stageId", filter.stageId())
+                .setParameter("includeRetired", filter.includeRetired())
+                .setParameter("tagIds", tagFilter.tagIds());
         if (tagFilter.matchMode() == TagMatchMode.ALL) {
-            query.setParameter("tagCount", tagFilter.tagIds()
-                                                    .size());
+            query.setParameter("tagCount", tagFilter.tagIds().size());
         }
     }
 }

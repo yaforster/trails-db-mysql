@@ -9,12 +9,11 @@ import io.github.yaforster.trails.core.deletion.DeletionFailure;
 import io.github.yaforster.trails.core.deletion.DeletionNotFound;
 import io.github.yaforster.trails.core.deletion.DeletionSuccess;
 import jakarta.transaction.Transactional;
-import lombok.AllArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Service;
 
 @AllArgsConstructor
 @Service
@@ -24,20 +23,17 @@ public class ScreenshotDatabaseServiceImpl implements ScreenshotDatabaseService 
 
     @Override
     public Optional<Long> findIdByElementId(Long elementId) {
-        return repository.findByElementId(elementId)
-                         .map(ElementScreenshotEntity::getId);
+        return repository.findByElementId(elementId).map(ElementScreenshotEntity::getId);
     }
 
     @Override
     public Optional<Screenshot> loadScreenshot(Long screenshotID) {
-        return repository.findById(screenshotID)
-                         .map(this::toScreenshot);
+        return repository.findById(screenshotID).map(this::toScreenshot);
     }
 
     @Override
     public Optional<Screenshot> loadScreenshotByElementId(Long elementId) {
-        return repository.findByElementId(elementId)
-                         .map(this::toScreenshot);
+        return repository.findByElementId(elementId).map(this::toScreenshot);
     }
 
     @Override
@@ -56,25 +52,23 @@ public class ScreenshotDatabaseServiceImpl implements ScreenshotDatabaseService 
 
     @Override
     public Map<Long, Long> findAllIdsByElementIds(ElementScreenshotIds elementScreenshotIds) {
-        if (elementScreenshotIds.elementIds()
-                                .isEmpty()) {
+        if (elementScreenshotIds.elementIds().isEmpty()) {
             return Map.of();
         }
         return repository.findIdsByElementIds(elementScreenshotIds.elementIds())
-                         .stream()
-                         .collect(Collectors.toMap(row -> (Long) row[0], // elementId
-                                 row -> (Long) row[1] // screenshotId
-                         ));
+                .stream()
+                .collect(Collectors.toMap(row -> (Long) row[0], // elementId
+                        row -> (Long) row[1] // screenshotId
+                ));
     }
 
     @Override
     @Transactional
     public void setScreenshot(ElementScreenshot elementScreenshot) {
         ElementScreenshotEntity entity = repository.findByElementId(elementScreenshot.elementId())
-                                                   .orElseGet(ElementScreenshotEntity::new);
+                .orElseGet(ElementScreenshotEntity::new);
         TrailsScreenshotFile file = elementScreenshot.file();
-        String contentType = file.imageType()
-                                 .contentType();
+        String contentType = file.imageType().contentType();
         entity.setElementId(elementScreenshot.elementId());
         entity.setFileName(file.filename());
         entity.setContentType(contentType);

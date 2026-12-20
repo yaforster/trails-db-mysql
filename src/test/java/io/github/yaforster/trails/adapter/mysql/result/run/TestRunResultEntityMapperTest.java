@@ -1,18 +1,17 @@
 package io.github.yaforster.trails.adapter.mysql.result.run;
 
-import io.github.yaforster.trails.core.data.ResultIndicator;
-import io.github.yaforster.trails.core.persisted.PersistedTestRunResult;
-import io.github.yaforster.trails.core.test.TestRunResult;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-
-import java.sql.Timestamp;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.when;
+
+import io.github.yaforster.trails.core.data.ResultIndicator;
+import io.github.yaforster.trails.core.persisted.PersistedTestRunResult;
+import io.github.yaforster.trails.core.test.TestRunResult;
+import java.sql.Timestamp;
+import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 class TestRunResultEntityMapperTest {
 

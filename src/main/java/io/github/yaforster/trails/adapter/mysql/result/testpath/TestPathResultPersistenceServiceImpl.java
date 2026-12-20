@@ -15,7 +15,7 @@ public class TestPathResultPersistenceServiceImpl implements TestPathResultPersi
     @Transactional
     public Long store(NamedTestPath testPath) {
         TestPathResultEntity entity = new TestPathResultEntity().setTestSetResultId(testPath.testSetResultId())
-                                                                .setPathLabel(testPath.pathLabel());
+                .setPathLabel(testPath.pathLabel());
         TestPathResultEntity storedResult = testPathResultRepository.save(entity);
         return storedResult.getId();
     }

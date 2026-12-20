@@ -1,12 +1,12 @@
 package io.github.yaforster.trails.adapter.mysql.application;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import io.github.yaforster.trails.core.definition.ApplicationDefinition;
 import io.github.yaforster.trails.core.persisted.PersistedApplication;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 class ApplicationEntityMapperTest {
 

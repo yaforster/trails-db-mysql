@@ -7,9 +7,8 @@ import io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail.field.Che
 import io.github.yaforster.trails.core.test.Action;
 import io.github.yaforster.trails.core.test.action.browser.storage.CheckCookieAction;
 import io.github.yaforster.trails.core.test.action.value.ValueComputationInstruction;
-import org.springframework.stereotype.Component;
-
 import java.util.function.UnaryOperator;
+import org.springframework.stereotype.Component;
 
 @Component
 class CookieSearchActionEntityVariantMapper

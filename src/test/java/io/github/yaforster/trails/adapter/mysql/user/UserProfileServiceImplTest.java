@@ -1,33 +1,35 @@
 package io.github.yaforster.trails.adapter.mysql.user;
 
-import io.github.yaforster.trails.core.PagedResult;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import io.github.yaforster.trails.app.services.UserProfileService.UserPage;
-import io.github.yaforster.trails.app.services.UserProfileService.UserProfilePictureChange;
 import io.github.yaforster.trails.app.services.UserProfileService.UserProfileChange;
-import io.github.yaforster.trails.core.data.TrailsScreenshotFileBuilder;
+import io.github.yaforster.trails.app.services.UserProfileService.UserProfilePictureChange;
+import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.data.TrailsScreenshotFile;
+import io.github.yaforster.trails.core.data.TrailsScreenshotFileBuilder;
 import io.github.yaforster.trails.core.user.UserProfile;
 import io.github.yaforster.trails.core.user.UserProfilePicture;
 import io.github.yaforster.trails.core.user.UserProfilePictureResource;
 import io.github.yaforster.trails.core.user.UserProfileUpdate;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import javax.imageio.ImageIO;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
 class UserProfileServiceImplTest {
 
@@ -67,8 +69,7 @@ class UserProfileServiceImplTest {
     @DisplayName("Update Profile should Overwrite Existing Value With Null")
     void updateProfile_shouldOverwriteExistingValueWithNull() {
         UUID userId = UUID.randomUUID();
-        UserProfileEntity entity = new UserProfileEntity().setUserId(userId)
-                                                          .setFirstName("Ada");
+        UserProfileEntity entity = new UserProfileEntity().setUserId(userId).setFirstName("Ada");
         UserProfileUpdate update = new UserProfileUpdate(Optional.empty(), Optional.of("Lovelace"),
                 Optional.of("ada@example.org"), Optional.of("+491701234567"));
         when(repository.findById(userId)).thenReturn(Optional.of(entity));
@@ -113,9 +114,9 @@ class UserProfileServiceImplTest {
     void deleteProfilePicture_shouldClearPictureFields() {
         UUID userId = UUID.randomUUID();
         UserProfileEntity entity = new UserProfileEntity().setUserId(userId)
-                                                          .setProfilePictureContent(new byte[]{1})
-                                                          .setProfilePictureContentType("image/jpeg")
-                                                          .setProfilePictureFileName("avatar.jpg");
+                .setProfilePictureContent(new byte[]{1})
+                .setProfilePictureContentType("image/jpeg")
+                .setProfilePictureFileName("avatar.jpg");
         when(repository.findById(userId)).thenReturn(Optional.of(entity));
 
         service.deleteProfilePicture(userId);
@@ -151,16 +152,13 @@ class UserProfileServiceImplTest {
     @DisplayName("List Users should Return Paged Profiles")
     void listUsers_shouldReturnPagedProfiles() {
         UUID userId = UUID.randomUUID();
-        UserProfileEntity entity = new UserProfileEntity().setUserId(userId)
-                                                          .setEmail("admin@example.org");
-        when(repository.findAll(PageRequest.of(1, 10))).thenReturn(
-                new PageImpl<>(List.of(entity), PageRequest.of(1, 10), 30));
+        UserProfileEntity entity = new UserProfileEntity().setUserId(userId).setEmail("admin@example.org");
+        when(repository.findAll(PageRequest.of(1, 10)))
+                .thenReturn(new PageImpl<>(List.of(entity), PageRequest.of(1, 10), 30));
 
         PagedResult<UserProfile> result = service.listUsers(new UserPage(1, 10));
 
-        assertEquals(userId, result.getContent()
-                                   .getFirst()
-                                   .userId());
+        assertEquals(userId, result.getContent().getFirst().userId());
     }
 
 }

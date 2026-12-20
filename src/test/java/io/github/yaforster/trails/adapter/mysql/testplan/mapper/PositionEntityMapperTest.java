@@ -1,13 +1,14 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.PositionEntity;
 import io.github.yaforster.trails.core.test.Position;
+import java.math.BigDecimal;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import java.math.BigDecimal;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class PositionEntityMapperTest {
 
@@ -17,7 +18,7 @@ class PositionEntityMapperTest {
     @DisplayName("From Entity Should Map Position Entity To Position")
     void fromEntity_ShouldMapPositionEntityToPosition() {
         PositionEntity entity = new PositionEntity().setXCoordinatePixels(BigDecimal.ONE)
-                                                    .setYCoordinatePixels(BigDecimal.TEN);
+                .setYCoordinatePixels(BigDecimal.TEN);
 
         Position result = mapper.fromEntity(entity);
 

@@ -20,10 +20,9 @@ public class ActionResultPersistenceServiceImpl implements ActionResultPersisten
         ResultEntity entity = resultEntityMapper.toEntity(actionResult.testPathResultId(),
                 actionResult.executionOrder(), actionResult.result());
         ResultEntity storedResult = resultRepository.save(entity);
-        String base64Screenshot = actionResult.result()
-                                              .getBase64Screenshot();
+        String base64Screenshot = actionResult.result().getBase64Screenshot();
         resultScreenshotFactory.fromBase64(storedResult.getId(), base64Screenshot)
-                               .ifPresent(resultScreenshotRepository::save);
+                .ifPresent(resultScreenshotRepository::save);
     }
 
 }

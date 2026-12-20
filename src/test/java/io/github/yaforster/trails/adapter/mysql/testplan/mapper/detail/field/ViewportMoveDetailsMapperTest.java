@@ -1,5 +1,9 @@
 package io.github.yaforster.trails.adapter.mysql.testplan.mapper.detail.field;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.ActionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.PositionEntity;
 import io.github.yaforster.trails.adapter.mysql.testplan.entity.details.ViewportMoveDetailsEntity;
@@ -9,15 +13,10 @@ import io.github.yaforster.trails.core.test.action.browser.viewport.MoveViewport
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMove;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMoveDirection;
 import io.github.yaforster.trails.core.test.action.browser.viewport.ViewportMoveUnit;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.math.BigDecimal;
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ViewportMoveDetailsMapperTest {
 
@@ -28,12 +27,12 @@ class ViewportMoveDetailsMapperTest {
     @DisplayName("To Entity Should Map Fields (movement)")
     void toEntity_ShouldMapFields_Movement() {
         MoveViewportAction action = MoveViewportAction.builder()
-                                                      .movement(ViewportMove.SCROLL_BY)
-                                                      .direction(ViewportMoveDirection.DOWN)
-                                                      .amount(0.5D)
-                                                      .unit(ViewportMoveUnit.VIEWPORTS)
-                                                      .delayAfterMoveMillis(250L)
-                                                      .build();
+                .movement(ViewportMove.SCROLL_BY)
+                .direction(ViewportMoveDirection.DOWN)
+                .amount(0.5D)
+                .unit(ViewportMoveUnit.VIEWPORTS)
+                .delayAfterMoveMillis(250L)
+                .build();
 
         ViewportMoveDetailsEntity entity = mapper.toEntity(action);
         assertEquals(ViewportMove.SCROLL_BY, entity.getMovement());
@@ -43,12 +42,12 @@ class ViewportMoveDetailsMapperTest {
     @DisplayName("To Entity Should Map Fields (direction)")
     void toEntity_ShouldMapFields_Direction() {
         MoveViewportAction action = MoveViewportAction.builder()
-                                                      .movement(ViewportMove.SCROLL_BY)
-                                                      .direction(ViewportMoveDirection.DOWN)
-                                                      .amount(0.5D)
-                                                      .unit(ViewportMoveUnit.VIEWPORTS)
-                                                      .delayAfterMoveMillis(250L)
-                                                      .build();
+                .movement(ViewportMove.SCROLL_BY)
+                .direction(ViewportMoveDirection.DOWN)
+                .amount(0.5D)
+                .unit(ViewportMoveUnit.VIEWPORTS)
+                .delayAfterMoveMillis(250L)
+                .build();
 
         ViewportMoveDetailsEntity entity = mapper.toEntity(action);
         assertEquals(ViewportMoveDirection.DOWN, entity.getDirection());
@@ -58,12 +57,12 @@ class ViewportMoveDetailsMapperTest {
     @DisplayName("To Entity Should Map Fields (amount)")
     void toEntity_ShouldMapFields_Amount() {
         MoveViewportAction action = MoveViewportAction.builder()
-                                                      .movement(ViewportMove.SCROLL_BY)
-                                                      .direction(ViewportMoveDirection.DOWN)
-                                                      .amount(0.5D)
-                                                      .unit(ViewportMoveUnit.VIEWPORTS)
-                                                      .delayAfterMoveMillis(250L)
-                                                      .build();
+                .movement(ViewportMove.SCROLL_BY)
+                .direction(ViewportMoveDirection.DOWN)
+                .amount(0.5D)
+                .unit(ViewportMoveUnit.VIEWPORTS)
+                .delayAfterMoveMillis(250L)
+                .build();
 
         ViewportMoveDetailsEntity entity = mapper.toEntity(action);
         assertEquals(0.5D, entity.getAmount());
@@ -73,12 +72,12 @@ class ViewportMoveDetailsMapperTest {
     @DisplayName("To Entity Should Map Fields (unit)")
     void toEntity_ShouldMapFields_Unit() {
         MoveViewportAction action = MoveViewportAction.builder()
-                                                      .movement(ViewportMove.SCROLL_BY)
-                                                      .direction(ViewportMoveDirection.DOWN)
-                                                      .amount(0.5D)
-                                                      .unit(ViewportMoveUnit.VIEWPORTS)
-                                                      .delayAfterMoveMillis(250L)
-                                                      .build();
+                .movement(ViewportMove.SCROLL_BY)
+                .direction(ViewportMoveDirection.DOWN)
+                .amount(0.5D)
+                .unit(ViewportMoveUnit.VIEWPORTS)
+                .delayAfterMoveMillis(250L)
+                .build();
 
         ViewportMoveDetailsEntity entity = mapper.toEntity(action);
         assertEquals(ViewportMoveUnit.VIEWPORTS, entity.getUnit());
@@ -88,12 +87,12 @@ class ViewportMoveDetailsMapperTest {
     @DisplayName("To Entity Should Map Fields (delay after move millis)")
     void toEntity_ShouldMapFields_DelayAfterMoveMillis() {
         MoveViewportAction action = MoveViewportAction.builder()
-                                                      .movement(ViewportMove.SCROLL_BY)
-                                                      .direction(ViewportMoveDirection.DOWN)
-                                                      .amount(0.5D)
-                                                      .unit(ViewportMoveUnit.VIEWPORTS)
-                                                      .delayAfterMoveMillis(250L)
-                                                      .build();
+                .movement(ViewportMove.SCROLL_BY)
+                .direction(ViewportMoveDirection.DOWN)
+                .amount(0.5D)
+                .unit(ViewportMoveUnit.VIEWPORTS)
+                .delayAfterMoveMillis(250L)
+                .build();
 
         ViewportMoveDetailsEntity entity = mapper.toEntity(action);
         assertEquals(250L, entity.getDelayAfterMoveMillis());
@@ -105,9 +104,9 @@ class ViewportMoveDetailsMapperTest {
         PositionEntity positionEntity = new PositionEntity();
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity entity = new ActionEntity().setId(1L)
-                                                .setLabel("move viewport")
-                                                .setNextActions(List.of(2L))
-                                                .setPosition(positionEntity);
+                .setLabel("move viewport")
+                .setNextActions(List.of(2L))
+                .setPosition(positionEntity);
         ViewportMoveDetailsEntity details = new ViewportMoveDetailsEntity(ViewportMove.PAGE_FLIP,
                 ViewportMoveDirection.UP, 2D, ViewportMoveUnit.VIEWPORTS, 300L);
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
@@ -122,9 +121,9 @@ class ViewportMoveDetailsMapperTest {
         PositionEntity positionEntity = new PositionEntity();
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity entity = new ActionEntity().setId(1L)
-                                                .setLabel("move viewport")
-                                                .setNextActions(List.of(2L))
-                                                .setPosition(positionEntity);
+                .setLabel("move viewport")
+                .setNextActions(List.of(2L))
+                .setPosition(positionEntity);
         ViewportMoveDetailsEntity details = new ViewportMoveDetailsEntity(ViewportMove.PAGE_FLIP,
                 ViewportMoveDirection.UP, 2D, ViewportMoveUnit.VIEWPORTS, 300L);
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
@@ -139,9 +138,9 @@ class ViewportMoveDetailsMapperTest {
         PositionEntity positionEntity = new PositionEntity();
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity entity = new ActionEntity().setId(1L)
-                                                .setLabel("move viewport")
-                                                .setNextActions(List.of(2L))
-                                                .setPosition(positionEntity);
+                .setLabel("move viewport")
+                .setNextActions(List.of(2L))
+                .setPosition(positionEntity);
         ViewportMoveDetailsEntity details = new ViewportMoveDetailsEntity(ViewportMove.PAGE_FLIP,
                 ViewportMoveDirection.UP, 2D, ViewportMoveUnit.VIEWPORTS, 300L);
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
@@ -156,9 +155,9 @@ class ViewportMoveDetailsMapperTest {
         PositionEntity positionEntity = new PositionEntity();
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity entity = new ActionEntity().setId(1L)
-                                                .setLabel("move viewport")
-                                                .setNextActions(List.of(2L))
-                                                .setPosition(positionEntity);
+                .setLabel("move viewport")
+                .setNextActions(List.of(2L))
+                .setPosition(positionEntity);
         ViewportMoveDetailsEntity details = new ViewportMoveDetailsEntity(ViewportMove.PAGE_FLIP,
                 ViewportMoveDirection.UP, 2D, ViewportMoveUnit.VIEWPORTS, 300L);
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
@@ -173,9 +172,9 @@ class ViewportMoveDetailsMapperTest {
         PositionEntity positionEntity = new PositionEntity();
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity entity = new ActionEntity().setId(1L)
-                                                .setLabel("move viewport")
-                                                .setNextActions(List.of(2L))
-                                                .setPosition(positionEntity);
+                .setLabel("move viewport")
+                .setNextActions(List.of(2L))
+                .setPosition(positionEntity);
         ViewportMoveDetailsEntity details = new ViewportMoveDetailsEntity(ViewportMove.PAGE_FLIP,
                 ViewportMoveDirection.UP, 2D, ViewportMoveUnit.VIEWPORTS, 300L);
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
@@ -190,9 +189,9 @@ class ViewportMoveDetailsMapperTest {
         PositionEntity positionEntity = new PositionEntity();
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity entity = new ActionEntity().setId(1L)
-                                                .setLabel("move viewport")
-                                                .setNextActions(List.of(2L))
-                                                .setPosition(positionEntity);
+                .setLabel("move viewport")
+                .setNextActions(List.of(2L))
+                .setPosition(positionEntity);
         ViewportMoveDetailsEntity details = new ViewportMoveDetailsEntity(ViewportMove.PAGE_FLIP,
                 ViewportMoveDirection.UP, 2D, ViewportMoveUnit.VIEWPORTS, 300L);
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
@@ -207,9 +206,9 @@ class ViewportMoveDetailsMapperTest {
         PositionEntity positionEntity = new PositionEntity();
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity entity = new ActionEntity().setId(1L)
-                                                .setLabel("move viewport")
-                                                .setNextActions(List.of(2L))
-                                                .setPosition(positionEntity);
+                .setLabel("move viewport")
+                .setNextActions(List.of(2L))
+                .setPosition(positionEntity);
         ViewportMoveDetailsEntity details = new ViewportMoveDetailsEntity(ViewportMove.PAGE_FLIP,
                 ViewportMoveDirection.UP, 2D, ViewportMoveUnit.VIEWPORTS, 300L);
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
@@ -224,9 +223,9 @@ class ViewportMoveDetailsMapperTest {
         PositionEntity positionEntity = new PositionEntity();
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity entity = new ActionEntity().setId(1L)
-                                                .setLabel("move viewport")
-                                                .setNextActions(List.of(2L))
-                                                .setPosition(positionEntity);
+                .setLabel("move viewport")
+                .setNextActions(List.of(2L))
+                .setPosition(positionEntity);
         ViewportMoveDetailsEntity details = new ViewportMoveDetailsEntity(ViewportMove.PAGE_FLIP,
                 ViewportMoveDirection.UP, 2D, ViewportMoveUnit.VIEWPORTS, 300L);
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);
@@ -241,9 +240,9 @@ class ViewportMoveDetailsMapperTest {
         PositionEntity positionEntity = new PositionEntity();
         Position position = new Position(BigDecimal.ONE, BigDecimal.TEN);
         ActionEntity entity = new ActionEntity().setId(1L)
-                                                .setLabel("move viewport")
-                                                .setNextActions(List.of(2L))
-                                                .setPosition(positionEntity);
+                .setLabel("move viewport")
+                .setNextActions(List.of(2L))
+                .setPosition(positionEntity);
         ViewportMoveDetailsEntity details = new ViewportMoveDetailsEntity(ViewportMove.PAGE_FLIP,
                 ViewportMoveDirection.UP, 2D, ViewportMoveUnit.VIEWPORTS, 300L);
         when(positionMapper.fromEntity(positionEntity)).thenReturn(position);

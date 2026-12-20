@@ -1,31 +1,31 @@
 package io.github.yaforster.trails.adapter.mysql.result.testpath;
 
-import io.github.yaforster.trails.core.PagedResult;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import io.github.yaforster.trails.app.services.TestPathResultQueryService;
 import io.github.yaforster.trails.app.services.TestSetResultQueryService;
+import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.persisted.PersistedTestPathResult;
 import io.github.yaforster.trails.core.persisted.PersistedTestSetResult;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
 class TestPathResultDatabaseServiceImplTest {
 
     private final TestSetResultQueryService testSetResultQueryService = Mockito.mock(TestSetResultQueryService.class);
     private final TestPathResultRepository testPathResultRepository = Mockito.mock(TestPathResultRepository.class);
-    private final TestPathResultEntityMapper testPathResultEntityMapper = Mockito.mock(
-            TestPathResultEntityMapper.class);
+    private final TestPathResultEntityMapper testPathResultEntityMapper = Mockito
+            .mock(TestPathResultEntityMapper.class);
     private final TestPathResultDatabaseServiceImpl service = new TestPathResultDatabaseServiceImpl(
             testSetResultQueryService, testPathResultRepository, testPathResultEntityMapper);
 
@@ -34,8 +34,8 @@ class TestPathResultDatabaseServiceImplTest {
     void listPathResults_ShouldReturnEmpty_WhenTestSetResultMissing() {
         when(testSetResultQueryService.getTestSetResult(5L)).thenReturn(Optional.empty());
 
-        Optional<PagedResult<PersistedTestPathResult>> result = service.listPathResults(
-                new TestPathResultQueryService.TestSetPathPage(5L, 0, 20));
+        Optional<PagedResult<PersistedTestPathResult>> result = service
+                .listPathResults(new TestPathResultQueryService.TestSetPathPage(5L, 0, 20));
 
         assertTrue(result.isEmpty());
         verify(testPathResultRepository, never()).findByTestSetResultIdOrderByIdAsc(any(), any());
@@ -46,19 +46,17 @@ class TestPathResultDatabaseServiceImplTest {
     void listPathResults_ShouldMapPage_WhenTestSetResultExists() {
         TestPathResultEntity entity = new TestPathResultEntity().setId(1L);
         PersistedTestPathResult mapped = Mockito.mock(PersistedTestPathResult.class);
-        when(testSetResultQueryService.getTestSetResult(5L)).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestSetResult.class)));
-        when(testPathResultRepository.findByTestSetResultIdOrderByIdAsc(5L, PageRequest.of(1, 3))).thenReturn(
-                new PageImpl<>(List.of(entity), PageRequest.of(1, 3), 4));
+        when(testSetResultQueryService.getTestSetResult(5L))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestSetResult.class)));
+        when(testPathResultRepository.findByTestSetResultIdOrderByIdAsc(5L, PageRequest.of(1, 3)))
+                .thenReturn(new PageImpl<>(List.of(entity), PageRequest.of(1, 3), 4));
         when(testPathResultEntityMapper.toPersisted(entity)).thenReturn(mapped);
 
-        Optional<PagedResult<PersistedTestPathResult>> result = service.listPathResults(
-                new TestPathResultQueryService.TestSetPathPage(5L, 1, 3));
+        Optional<PagedResult<PersistedTestPathResult>> result = service
+                .listPathResults(new TestPathResultQueryService.TestSetPathPage(5L, 1, 3));
 
         assertTrue(result.isPresent());
-        assertEquals(mapped, result.get()
-                                   .getContent()
-                                   .getFirst());
+        assertEquals(mapped, result.get().getContent().getFirst());
     }
 
     @Test

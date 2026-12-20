@@ -2,11 +2,10 @@ package io.github.yaforster.trails.adapter.mysql.result.action;
 
 import io.github.yaforster.trails.adapter.mysql.result.action.variant.ResultEntityVariantMapper;
 import io.github.yaforster.trails.core.test.Result;
-import lombok.AllArgsConstructor;
-import org.springframework.stereotype.Component;
-
 import java.util.List;
 import java.util.Optional;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Component;
 
 @Component
 @AllArgsConstructor
@@ -16,10 +15,10 @@ public class ResultEntityMapper {
 
     public ResultEntity toEntity(Long testPathResultId, int executionOrder, Result result) {
         Optional<ResultEntityVariantMapper> variant = variants.stream()
-                                                              .filter(candidate -> candidate.supports(result))
-                                                              .findFirst();
+                .filter(candidate -> candidate.supports(result))
+                .findFirst();
         ResultEntity entity = variant.map(candidate -> candidate.toEntity(result))
-                                     .orElseGet(TechnicalFailureEntity::new);
+                .orElseGet(TechnicalFailureEntity::new);
 
         entity.setTestPathResultId(testPathResultId);
         entity.setExecutionOrder(executionOrder);

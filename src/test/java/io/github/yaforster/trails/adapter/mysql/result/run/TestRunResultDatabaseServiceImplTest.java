@@ -1,41 +1,45 @@
 package io.github.yaforster.trails.adapter.mysql.result.run;
 
-import io.github.yaforster.trails.core.PagedResult;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import io.github.yaforster.trails.app.services.ActionResultPersistence;
 import io.github.yaforster.trails.app.services.DownloadedFilePersistence;
 import io.github.yaforster.trails.app.services.StageDatabaseService;
+import io.github.yaforster.trails.app.services.TestPathResultPersistence;
 import io.github.yaforster.trails.app.services.TestPlanDatabaseService;
 import io.github.yaforster.trails.app.services.TestPlanDatabaseService.PersistedTestPlanDetails;
-import io.github.yaforster.trails.app.services.TestPathResultPersistence;
-import io.github.yaforster.trails.app.services.TestSetResultPersistence;
 import io.github.yaforster.trails.app.services.TestRunResultDatabaseService.TestPlanHistory;
 import io.github.yaforster.trails.app.services.TestRunResultDatabaseService.TestPlanStatistics;
 import io.github.yaforster.trails.app.services.TestRunResultDatabaseService.TestRunPage;
 import io.github.yaforster.trails.app.services.TestRunResultDatabaseService.TestRunResultDetails;
+import io.github.yaforster.trails.app.services.TestSetResultPersistence;
+import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.data.ResultIndicator;
-import io.github.yaforster.trails.core.persisted.PersistedTestRunHistory;
+import io.github.yaforster.trails.core.persisted.PersistedStage;
 import io.github.yaforster.trails.core.persisted.PersistedTestPlan;
+import io.github.yaforster.trails.core.persisted.PersistedTestRunHistory;
 import io.github.yaforster.trails.core.persisted.PersistedTestRunResult;
 import io.github.yaforster.trails.core.persisted.PersistedTestRunStatistics;
-import io.github.yaforster.trails.core.persisted.PersistedStage;
-import io.github.yaforster.trails.core.test.*;
+import io.github.yaforster.trails.core.test.Browser;
+import io.github.yaforster.trails.core.test.TestCaseResult;
+import io.github.yaforster.trails.core.test.TestPathResult;
+import io.github.yaforster.trails.core.test.TestRunResult;
+import io.github.yaforster.trails.core.test.TestSetResult;
 import io.github.yaforster.trails.core.test.result.Success;
+import java.sql.Timestamp;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-
-import java.sql.Timestamp;
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 class TestRunResultDatabaseServiceImplTest {
 
@@ -58,8 +62,8 @@ class TestRunResultDatabaseServiceImplTest {
     @Test
     @DisplayName("List Test Runs Should Return Empty When Stage Missing")
     void listTestRuns_ShouldReturnEmpty_WhenStageMissing() {
-        when(stageDatabaseService.getStage(new StageDatabaseService.StageDetails(1L, 2L, true))).thenReturn(
-                Optional.empty());
+        when(stageDatabaseService.getStage(new StageDatabaseService.StageDetails(1L, 2L, true)))
+                .thenReturn(Optional.empty());
 
         Optional<PagedResult<PersistedTestRunResult>> result = service.listTestRuns(new TestRunPage(1L, 2L, 0, 20));
 
@@ -72,18 +76,16 @@ class TestRunResultDatabaseServiceImplTest {
     void listTestRuns_ShouldMapPage_WhenStageExists() {
         TestRunResultEntity entity = new TestRunResultEntity().setId(1L);
         PersistedTestRunResult persisted = Mockito.mock(PersistedTestRunResult.class);
-        when(stageDatabaseService.getStage(new StageDatabaseService.StageDetails(1L, 2L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedStage.class)));
-        when(repository.findByApplicationIdAndStageIdOrderByIdDesc(1L, 2L, PageRequest.of(1, 5))).thenReturn(
-                new PageImpl<>(List.of(entity)));
+        when(stageDatabaseService.getStage(new StageDatabaseService.StageDetails(1L, 2L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedStage.class)));
+        when(repository.findByApplicationIdAndStageIdOrderByIdDesc(1L, 2L, PageRequest.of(1, 5)))
+                .thenReturn(new PageImpl<>(List.of(entity)));
         when(mapper.toPersisted(entity)).thenReturn(persisted);
 
         Optional<PagedResult<PersistedTestRunResult>> result = service.listTestRuns(new TestRunPage(1L, 2L, 1, 5));
 
         assertTrue(result.isPresent());
-        assertEquals(persisted, result.get()
-                                      .getContent()
-                                      .getFirst());
+        assertEquals(persisted, result.get().getContent().getFirst());
     }
 
     @Test
@@ -130,11 +132,7 @@ class TestRunResultDatabaseServiceImplTest {
     @Test
     @DisplayName("Store Test Run Result Should Store Action Results Through Application Port")
     void storeTestRunResult_ShouldStoreActionResultsThroughApplicationPort() {
-        Success success = Success.builder()
-                                 .actionID(10L)
-                                 .label("action")
-                                 .resultMessage("ok")
-                                 .build();
+        Success success = Success.builder().actionID(10L).label("action").resultMessage("ok").build();
 
         TestPathResult testPathResult = new TestPathResult(List.of(success), List.of());
         TestCaseResult testCaseResult = new TestCaseResult(new Timestamp(System.currentTimeMillis()), Browser.CHROME,
@@ -154,19 +152,17 @@ class TestRunResultDatabaseServiceImplTest {
         when(testPathResultPersistence.store(any())).thenReturn(300L);
         service.storeTestRunResult(input);
 
-        ArgumentCaptor<ActionResultPersistence.ActionResult> captor = ArgumentCaptor.forClass(
-                ActionResultPersistence.ActionResult.class);
+        ArgumentCaptor<ActionResultPersistence.ActionResult> captor = ArgumentCaptor
+                .forClass(ActionResultPersistence.ActionResult.class);
         verify(actionResultPersistence).store(captor.capture());
-        assertEquals(10L, captor.getValue()
-                                .result()
-                                .getActionID());
+        assertEquals(10L, captor.getValue().result().getActionID());
     }
 
     @Test
     @DisplayName("Get Test Run Statistics should Return Empty when Test Plan Is Missing")
     void getTestRunStatistics_shouldReturnEmpty_whenTestPlanIsMissing() {
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.empty());
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.empty());
 
         Optional<PersistedTestRunStatistics> result = service.getTestRunStatistics(new TestPlanStatistics(1L, 2L, 3L));
 
@@ -177,15 +173,15 @@ class TestRunResultDatabaseServiceImplTest {
     @Test
     @DisplayName("Get Test Run Statistics should Aggregate Counts (present)")
     void getTestRunStatistics_shouldAggregateCounts_Present() {
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(10L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(4L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(3L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(4L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(3L);
 
         Optional<PersistedTestRunStatistics> result = service.getTestRunStatistics(new TestPlanStatistics(1L, 2L, 3L));
         assertTrue(result.isPresent());
@@ -194,134 +190,127 @@ class TestRunResultDatabaseServiceImplTest {
     @Test
     @DisplayName("Get Test Run Statistics should Aggregate Counts (application id)")
     void getTestRunStatistics_shouldAggregateCounts_ApplicationId() {
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(10L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(4L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(3L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(4L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(3L);
 
         Optional<PersistedTestRunStatistics> result = service.getTestRunStatistics(new TestPlanStatistics(1L, 2L, 3L));
-        assertEquals(1L, result.get()
-                               .applicationId());
+        assertEquals(1L, result.get().applicationId());
     }
 
     @Test
     @DisplayName("Get Test Run Statistics should Aggregate Counts (stage id)")
     void getTestRunStatistics_shouldAggregateCounts_StageId() {
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(10L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(4L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(3L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(4L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(3L);
 
         Optional<PersistedTestRunStatistics> result = service.getTestRunStatistics(new TestPlanStatistics(1L, 2L, 3L));
-        assertEquals(2L, result.get()
-                               .stageId());
+        assertEquals(2L, result.get().stageId());
     }
 
     @Test
     @DisplayName("Get Test Run Statistics should Aggregate Counts (test plan id)")
     void getTestRunStatistics_shouldAggregateCounts_TestPlanId() {
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(10L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(4L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(3L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(4L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(3L);
 
         Optional<PersistedTestRunStatistics> result = service.getTestRunStatistics(new TestPlanStatistics(1L, 2L, 3L));
-        assertEquals(3L, result.get()
-                               .testPlanId());
+        assertEquals(3L, result.get().testPlanId());
     }
 
     @Test
     @DisplayName("Get Test Run Statistics should Aggregate Counts (total runs)")
     void getTestRunStatistics_shouldAggregateCounts_TotalRuns() {
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(10L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(4L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(3L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(4L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(3L);
 
         Optional<PersistedTestRunStatistics> result = service.getTestRunStatistics(new TestPlanStatistics(1L, 2L, 3L));
-        assertEquals(10L, result.get()
-                                .totalRuns());
+        assertEquals(10L, result.get().totalRuns());
     }
 
     @Test
     @DisplayName("Get Test Run Statistics should Aggregate Counts (successful runs)")
     void getTestRunStatistics_shouldAggregateCounts_SuccessfulRuns() {
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(10L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(4L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(3L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(4L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(3L);
 
         Optional<PersistedTestRunStatistics> result = service.getTestRunStatistics(new TestPlanStatistics(1L, 2L, 3L));
-        assertEquals(4L, result.get()
-                               .successfulRuns());
+        assertEquals(4L, result.get().successfulRuns());
     }
 
     @Test
     @DisplayName("Get Test Run Statistics should Aggregate Counts (partial success runs)")
     void getTestRunStatistics_shouldAggregateCounts_PartialSuccessRuns() {
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(10L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(4L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(3L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(4L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(3L);
 
         Optional<PersistedTestRunStatistics> result = service.getTestRunStatistics(new TestPlanStatistics(1L, 2L, 3L));
-        assertEquals(3L, result.get()
-                               .partialSuccessRuns());
+        assertEquals(3L, result.get().partialSuccessRuns());
     }
 
     @Test
     @DisplayName("Get Test Run Statistics should Aggregate Counts (failed runs)")
     void getTestRunStatistics_shouldAggregateCounts_FailedRuns() {
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(10L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(4L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(3L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(4L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(3L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(3L);
 
         Optional<PersistedTestRunStatistics> result = service.getTestRunStatistics(new TestPlanStatistics(1L, 2L, 3L));
-        assertEquals(3L, result.get()
-                               .failedRuns());
+        assertEquals(3L, result.get().failedRuns());
     }
 
     @Test
     @DisplayName("Get Test Run History should Return Empty when Test Plan Is Missing")
     void getTestRunHistory_shouldReturnEmpty_whenTestPlanIsMissing() {
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.empty());
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.empty());
 
         Optional<PersistedTestRunHistory> result = service.getTestRunHistory(new TestPlanHistory(1L, 2L, 3L, 0, 50));
 
@@ -340,18 +329,18 @@ class TestRunResultDatabaseServiceImplTest {
         PersistedTestRunResult oldest = new PersistedTestRunResult(1L, 1L, 2L, 3L,
                 Timestamp.valueOf("2026-01-01 00:00:00"), ResultIndicator.SUCCESS, "oldest");
 
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(2L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(1L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(0L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(0L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(1L);
         when(repository.findByApplicationIdAndStageIdAndTestPlanIdOrderByTimestampAscIdAsc(1L, 2L, 3L,
-                PageRequest.of(0, 2))).thenReturn(
-                        new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
+                PageRequest.of(0, 2)))
+                .thenReturn(new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
         when(mapper.toPersisted(newestEntity)).thenReturn(newest);
         when(mapper.toPersisted(oldestEntity)).thenReturn(oldest);
 
@@ -369,24 +358,23 @@ class TestRunResultDatabaseServiceImplTest {
         PersistedTestRunResult oldest = new PersistedTestRunResult(1L, 1L, 2L, 3L,
                 Timestamp.valueOf("2026-01-01 00:00:00"), ResultIndicator.SUCCESS, "oldest");
 
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(2L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(1L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(0L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(0L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(1L);
         when(repository.findByApplicationIdAndStageIdAndTestPlanIdOrderByTimestampAscIdAsc(1L, 2L, 3L,
-                PageRequest.of(0, 2))).thenReturn(
-                        new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
+                PageRequest.of(0, 2)))
+                .thenReturn(new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
         when(mapper.toPersisted(newestEntity)).thenReturn(newest);
         when(mapper.toPersisted(oldestEntity)).thenReturn(oldest);
 
         Optional<PersistedTestRunHistory> result = service.getTestRunHistory(new TestPlanHistory(1L, 2L, 3L, 0, 2));
-        assertEquals(2L, result.get()
-                               .totalRuns());
+        assertEquals(2L, result.get().totalRuns());
     }
 
     @Test
@@ -399,24 +387,23 @@ class TestRunResultDatabaseServiceImplTest {
         PersistedTestRunResult oldest = new PersistedTestRunResult(1L, 1L, 2L, 3L,
                 Timestamp.valueOf("2026-01-01 00:00:00"), ResultIndicator.SUCCESS, "oldest");
 
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(2L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(1L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(0L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(0L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(1L);
         when(repository.findByApplicationIdAndStageIdAndTestPlanIdOrderByTimestampAscIdAsc(1L, 2L, 3L,
-                PageRequest.of(0, 2))).thenReturn(
-                        new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
+                PageRequest.of(0, 2)))
+                .thenReturn(new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
         when(mapper.toPersisted(newestEntity)).thenReturn(newest);
         when(mapper.toPersisted(oldestEntity)).thenReturn(oldest);
 
         Optional<PersistedTestRunHistory> result = service.getTestRunHistory(new TestPlanHistory(1L, 2L, 3L, 0, 2));
-        assertEquals(1L, result.get()
-                               .successfulRuns());
+        assertEquals(1L, result.get().successfulRuns());
     }
 
     @Test
@@ -429,24 +416,23 @@ class TestRunResultDatabaseServiceImplTest {
         PersistedTestRunResult oldest = new PersistedTestRunResult(1L, 1L, 2L, 3L,
                 Timestamp.valueOf("2026-01-01 00:00:00"), ResultIndicator.SUCCESS, "oldest");
 
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(2L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(1L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(0L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(0L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(1L);
         when(repository.findByApplicationIdAndStageIdAndTestPlanIdOrderByTimestampAscIdAsc(1L, 2L, 3L,
-                PageRequest.of(0, 2))).thenReturn(
-                        new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
+                PageRequest.of(0, 2)))
+                .thenReturn(new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
         when(mapper.toPersisted(newestEntity)).thenReturn(newest);
         when(mapper.toPersisted(oldestEntity)).thenReturn(oldest);
 
         Optional<PersistedTestRunHistory> result = service.getTestRunHistory(new TestPlanHistory(1L, 2L, 3L, 0, 2));
-        assertEquals(0L, result.get()
-                               .partialSuccessRuns());
+        assertEquals(0L, result.get().partialSuccessRuns());
     }
 
     @Test
@@ -459,24 +445,23 @@ class TestRunResultDatabaseServiceImplTest {
         PersistedTestRunResult oldest = new PersistedTestRunResult(1L, 1L, 2L, 3L,
                 Timestamp.valueOf("2026-01-01 00:00:00"), ResultIndicator.SUCCESS, "oldest");
 
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(2L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(1L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(0L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(0L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(1L);
         when(repository.findByApplicationIdAndStageIdAndTestPlanIdOrderByTimestampAscIdAsc(1L, 2L, 3L,
-                PageRequest.of(0, 2))).thenReturn(
-                        new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
+                PageRequest.of(0, 2)))
+                .thenReturn(new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
         when(mapper.toPersisted(newestEntity)).thenReturn(newest);
         when(mapper.toPersisted(oldestEntity)).thenReturn(oldest);
 
         Optional<PersistedTestRunHistory> result = service.getTestRunHistory(new TestPlanHistory(1L, 2L, 3L, 0, 2));
-        assertEquals(1L, result.get()
-                               .failedRuns());
+        assertEquals(1L, result.get().failedRuns());
     }
 
     @Test
@@ -489,25 +474,23 @@ class TestRunResultDatabaseServiceImplTest {
         PersistedTestRunResult oldest = new PersistedTestRunResult(1L, 1L, 2L, 3L,
                 Timestamp.valueOf("2026-01-01 00:00:00"), ResultIndicator.SUCCESS, "oldest");
 
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(2L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(1L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(0L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(0L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(1L);
         when(repository.findByApplicationIdAndStageIdAndTestPlanIdOrderByTimestampAscIdAsc(1L, 2L, 3L,
-                PageRequest.of(0, 2))).thenReturn(
-                        new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
+                PageRequest.of(0, 2)))
+                .thenReturn(new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
         when(mapper.toPersisted(newestEntity)).thenReturn(newest);
         when(mapper.toPersisted(oldestEntity)).thenReturn(oldest);
 
         Optional<PersistedTestRunHistory> result = service.getTestRunHistory(new TestPlanHistory(1L, 2L, 3L, 0, 2));
-        assertEquals(0, result.get()
-                              .items()
-                              .getNumber());
+        assertEquals(0, result.get().items().getNumber());
     }
 
     @Test
@@ -520,25 +503,23 @@ class TestRunResultDatabaseServiceImplTest {
         PersistedTestRunResult oldest = new PersistedTestRunResult(1L, 1L, 2L, 3L,
                 Timestamp.valueOf("2026-01-01 00:00:00"), ResultIndicator.SUCCESS, "oldest");
 
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(2L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(1L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(0L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(0L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(1L);
         when(repository.findByApplicationIdAndStageIdAndTestPlanIdOrderByTimestampAscIdAsc(1L, 2L, 3L,
-                PageRequest.of(0, 2))).thenReturn(
-                        new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
+                PageRequest.of(0, 2)))
+                .thenReturn(new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
         when(mapper.toPersisted(newestEntity)).thenReturn(newest);
         when(mapper.toPersisted(oldestEntity)).thenReturn(oldest);
 
         Optional<PersistedTestRunHistory> result = service.getTestRunHistory(new TestPlanHistory(1L, 2L, 3L, 0, 2));
-        assertEquals(2, result.get()
-                              .items()
-                              .getSize());
+        assertEquals(2, result.get().items().getSize());
     }
 
     @Test
@@ -551,25 +532,23 @@ class TestRunResultDatabaseServiceImplTest {
         PersistedTestRunResult oldest = new PersistedTestRunResult(1L, 1L, 2L, 3L,
                 Timestamp.valueOf("2026-01-01 00:00:00"), ResultIndicator.SUCCESS, "oldest");
 
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(2L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(1L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(0L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(0L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(1L);
         when(repository.findByApplicationIdAndStageIdAndTestPlanIdOrderByTimestampAscIdAsc(1L, 2L, 3L,
-                PageRequest.of(0, 2))).thenReturn(
-                        new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
+                PageRequest.of(0, 2)))
+                .thenReturn(new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
         when(mapper.toPersisted(newestEntity)).thenReturn(newest);
         when(mapper.toPersisted(oldestEntity)).thenReturn(oldest);
 
         Optional<PersistedTestRunHistory> result = service.getTestRunHistory(new TestPlanHistory(1L, 2L, 3L, 0, 2));
-        assertEquals(2, result.get()
-                              .items()
-                              .getTotalElements());
+        assertEquals(2, result.get().items().getTotalElements());
     }
 
     @Test
@@ -582,25 +561,23 @@ class TestRunResultDatabaseServiceImplTest {
         PersistedTestRunResult oldest = new PersistedTestRunResult(1L, 1L, 2L, 3L,
                 Timestamp.valueOf("2026-01-01 00:00:00"), ResultIndicator.SUCCESS, "oldest");
 
-        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true))).thenReturn(
-                Optional.of(Mockito.mock(PersistedTestPlan.class)));
+        when(testPlanDatabaseService.getPersistedTestPlan(new PersistedTestPlanDetails(1L, 2L, 3L, true)))
+                .thenReturn(Optional.of(Mockito.mock(PersistedTestPlan.class)));
         when(repository.countByApplicationIdAndStageIdAndTestPlanId(1L, 2L, 3L)).thenReturn(2L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.SUCCESS)).thenReturn(1L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.PARTIAL_SUCCESS)).thenReturn(0L);
-        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L,
-                TestRunStatus.FAILURE)).thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.SUCCESS))
+                .thenReturn(1L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.PARTIAL_SUCCESS))
+                .thenReturn(0L);
+        when(repository.countByApplicationIdAndStageIdAndTestPlanIdAndStatus(1L, 2L, 3L, TestRunStatus.FAILURE))
+                .thenReturn(1L);
         when(repository.findByApplicationIdAndStageIdAndTestPlanIdOrderByTimestampAscIdAsc(1L, 2L, 3L,
-                PageRequest.of(0, 2))).thenReturn(
-                        new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
+                PageRequest.of(0, 2)))
+                .thenReturn(new PageImpl<>(List.of(oldestEntity, newestEntity), PageRequest.of(0, 2), 2));
         when(mapper.toPersisted(newestEntity)).thenReturn(newest);
         when(mapper.toPersisted(oldestEntity)).thenReturn(oldest);
 
         Optional<PersistedTestRunHistory> result = service.getTestRunHistory(new TestPlanHistory(1L, 2L, 3L, 0, 2));
-        assertEquals(List.of(oldest, newest), result.get()
-                                                    .items()
-                                                    .getContent());
+        assertEquals(List.of(oldest, newest), result.get().items().getContent());
     }
 
 }

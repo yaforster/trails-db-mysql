@@ -5,13 +5,12 @@ import io.github.yaforster.trails.app.services.DeploymentDatabaseService;
 import io.github.yaforster.trails.app.services.StageDatabaseService;
 import io.github.yaforster.trails.core.PagedResult;
 import io.github.yaforster.trails.core.persisted.PersistedDeployment;
+import java.util.Optional;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @AllArgsConstructor
 @Service
@@ -25,8 +24,7 @@ public class DeploymentDatabaseServiceImpl implements DeploymentDatabaseService 
     public Optional<PersistedDeployment> storeDeployment(StageDeployment stageDeployment) {
         StageDatabaseService.StageDetails stage = new StageDatabaseService.StageDetails(stageDeployment.applicationId(),
                 stageDeployment.stageId(), true);
-        if (stageDatabaseService.getStage(stage)
-                                .isEmpty()) {
+        if (stageDatabaseService.getStage(stage).isEmpty()) {
             return Optional.empty();
         }
 
@@ -39,24 +37,25 @@ public class DeploymentDatabaseServiceImpl implements DeploymentDatabaseService 
 
     @Override
     public Optional<PersistedDeployment> getDeployment(DeploymentDetails deploymentDetails) {
-        return deploymentRepository.findByApplicationIdAndStageIdAndId(deploymentDetails.applicationId(),
-                deploymentDetails.stageId(), deploymentDetails.deploymentId())
-                                   .map(mapper::toPersisted);
+        return deploymentRepository
+                .findByApplicationIdAndStageIdAndId(deploymentDetails.applicationId(), deploymentDetails.stageId(),
+                        deploymentDetails.deploymentId())
+                .map(mapper::toPersisted);
     }
 
     @Override
     public Optional<PagedResult<PersistedDeployment>> listDeployments(StageDeploymentPage deploymentPage) {
         StageDatabaseService.StageDetails stage = new StageDatabaseService.StageDetails(deploymentPage.applicationId(),
                 deploymentPage.stageId(), true);
-        if (stageDatabaseService.getStage(stage)
-                                .isEmpty()) {
+        if (stageDatabaseService.getStage(stage).isEmpty()) {
             return Optional.empty();
         }
 
         Pageable pageable = PageRequest.of(deploymentPage.page(), deploymentPage.size());
-        Page<PersistedDeployment> deployments = deploymentRepository.findByApplicationIdAndStageIdOrderByDeployedAtAscIdAsc(
-                deploymentPage.applicationId(), deploymentPage.stageId(), pageable)
-                                                                    .map(mapper::toPersisted);
+        Page<PersistedDeployment> deployments = deploymentRepository
+                .findByApplicationIdAndStageIdOrderByDeployedAtAscIdAsc(deploymentPage.applicationId(),
+                        deploymentPage.stageId(), pageable)
+                .map(mapper::toPersisted);
         PagedResult<PersistedDeployment> result = SpringPageMapper.toPagedResult(deployments);
         return Optional.of(result);
     }

@@ -1,24 +1,5 @@
 package io.github.yaforster.trails.adapter.mysql.stage;
 
-import io.github.yaforster.trails.core.PagedResult;
-
-import io.github.yaforster.trails.app.services.StageDatabaseService;
-import io.github.yaforster.trails.core.definition.StageDefinition;
-import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
-import io.github.yaforster.trails.core.deletion.DeletionFailure;
-import io.github.yaforster.trails.core.deletion.DeletionNotFound;
-import io.github.yaforster.trails.core.deletion.DeletionSuccess;
-import io.github.yaforster.trails.core.persisted.PersistedStage;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,6 +7,23 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import io.github.yaforster.trails.app.services.StageDatabaseService;
+import io.github.yaforster.trails.core.PagedResult;
+import io.github.yaforster.trails.core.definition.StageDefinition;
+import io.github.yaforster.trails.core.deletion.DatabaseDeletionResult;
+import io.github.yaforster.trails.core.deletion.DeletionFailure;
+import io.github.yaforster.trails.core.deletion.DeletionNotFound;
+import io.github.yaforster.trails.core.deletion.DeletionSuccess;
+import io.github.yaforster.trails.core.persisted.PersistedStage;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 
 class StageDatabaseServiceImplTest {
 
@@ -54,16 +52,14 @@ class StageDatabaseServiceImplTest {
     void getStages_ShouldMapPage() {
         StageEntity entity = new StageEntity().setId(1L);
         PersistedStage persisted = Mockito.mock(PersistedStage.class);
-        when(repository.findAllByApplicationIdAndRetiredFalse(3L, PageRequest.of(0, 5))).thenReturn(
-                new PageImpl<>(List.of(entity), PageRequest.of(0, 5), 1));
+        when(repository.findAllByApplicationIdAndRetiredFalse(3L, PageRequest.of(0, 5)))
+                .thenReturn(new PageImpl<>(List.of(entity), PageRequest.of(0, 5), 1));
         when(stageEntityMapper.toPersisted(entity)).thenReturn(persisted);
 
         PagedResult<PersistedStage> result = service.getStages(new StageDatabaseService.StagePage(3L, 0, 5, false));
 
-        assertEquals(1, result.getContent()
-                              .size());
-        assertEquals(persisted, result.getContent()
-                                      .getFirst());
+        assertEquals(1, result.getContent().size());
+        assertEquals(persisted, result.getContent().getFirst());
     }
 
     @Test
@@ -119,8 +115,7 @@ class StageDatabaseServiceImplTest {
     void deleteStage_ShouldReturnFailure_WhenRetireThrows() {
         StageEntity entity = new StageEntity().setId(2L);
         when(repository.findByIdAndApplicationId(2L, 3L)).thenReturn(Optional.of(entity));
-        doThrow(new RuntimeException("boom")).when(repository)
-                                             .save(entity);
+        doThrow(new RuntimeException("boom")).when(repository).save(entity);
 
         DatabaseDeletionResult result = service.deleteStage(new StageDatabaseService.StageReference(3L, 2L));
 
@@ -140,8 +135,8 @@ class StageDatabaseServiceImplTest {
     void findApplicationIdsWithStages_ShouldDelegateToRepository() {
         when(repository.findApplicationIdsWithActiveStages(List.of(3L, 4L))).thenReturn(Set.of(3L));
 
-        Set<Long> result = service.findApplicationIdsWithStages(
-                new StageDatabaseService.ApplicationsWithStages(List.of(3L, 4L)));
+        Set<Long> result = service
+                .findApplicationIdsWithStages(new StageDatabaseService.ApplicationsWithStages(List.of(3L, 4L)));
 
         assertEquals(Set.of(3L), result);
         verify(repository).findApplicationIdsWithActiveStages(List.of(3L, 4L));
@@ -150,8 +145,8 @@ class StageDatabaseServiceImplTest {
     @Test
     @DisplayName("Find Application IDs With Stages Should Not Query Repository When Input Is Empty")
     void findApplicationIdsWithStages_ShouldNotQueryRepository_WhenInputIsEmpty() {
-        Set<Long> result = service.findApplicationIdsWithStages(
-                new StageDatabaseService.ApplicationsWithStages(List.of()));
+        Set<Long> result = service
+                .findApplicationIdsWithStages(new StageDatabaseService.ApplicationsWithStages(List.of()));
 
         assertTrue(result.isEmpty());
         verifyNoInteractions(repository);
