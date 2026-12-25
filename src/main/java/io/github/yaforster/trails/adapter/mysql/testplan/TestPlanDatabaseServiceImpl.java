@@ -177,8 +177,10 @@ public class TestPlanDatabaseServiceImpl implements TestPlanDatabaseService {
         if (plan.isEmpty()) {
             return Optional.empty();
         }
-        plan.get().setTags(resolveActiveTags(assignment.tagIds()));
-        TestPlanEntity storedPlan = testPlanRepository.save(plan.get());
+        Set<TagEntity> activeTags = resolveActiveTags(assignment.tagIds());
+        TestPlanEntity storedPlan = plan.get();
+        storedPlan.getTags().clear();
+        storedPlan.getTags().addAll(activeTags);
         PersistedTestPlan persistedPlan = testPlanEntityMapper.mapEntityToPersistedTestPlan(storedPlan);
         return Optional.of(persistedPlan);
     }
