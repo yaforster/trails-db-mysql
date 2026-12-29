@@ -153,7 +153,7 @@ public class ElementDatabaseServiceImpl implements ElementDatabaseService {
             throw new MappingException(message);
         }
         ElementEntity element = elementToActOn.get();
-        return new Locator(element.getLocatorType(), element.getLocator());
+        return new Locator(element.getLocatorType(), element.getLocator(), element.getType());
 
     }
 

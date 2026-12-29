@@ -249,13 +249,16 @@ class ElementDatabaseServiceImplTest {
     @Test
     @DisplayName("Get Element Locator Should Return Locator When Element Exists")
     void getElementLocator_ShouldReturnLocator_WhenElementExists() {
-        ElementEntity entity = new ElementEntity().setLocatorType(LocatorType.XPATH).setLocator("//div");
+        ElementEntity entity = new ElementEntity().setLocatorType(LocatorType.XPATH)
+                .setLocator("//div")
+                .setType(ElementType.TEXT);
         when(repository.findById(5L)).thenReturn(Optional.of(entity));
 
         Locator locator = service.getElementLocator(5L);
 
         assertEquals(LocatorType.XPATH, locator.type());
         assertEquals("//div", locator.locatorString());
+        assertEquals(Optional.of(ElementType.TEXT), locator.elementType());
     }
 
     @Test
